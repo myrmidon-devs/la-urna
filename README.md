@@ -32,8 +32,8 @@ El script empaqueta `dist/index.html` en una APK sin necesitar el SDK de Android
 
 Uno crea la partida y los demás entran con un código de 5 caracteres, como en Kahoot. El móvil que la crea lleva el estado y ejecuta el motor; los demás le envían acciones numeradas que se repiten hasta que las confirma, así que un corte de red no pierde aciertos.
 
-- **En la web y en la APK** los mensajes pasan por un servidor MQTT público y gratuito (`src/net/mqtt.ts`), cifrados con una clave que sale del código. No necesita cuentas ni servidor propio, pero tampoco hay garantía de servicio: para un uso serio, pon ahí la dirección de uno vuestro.
-- **Dentro de Claude** se usa la sala de la página (`src/net/claudeRoom.ts`), solo para quien tenga cuenta y acceso.
+- Se entra desde la APK (Android) o desde la web (cualquier móvil), y se pueden mezclar en la misma partida.
+- Los mensajes pasan por un servidor MQTT público y gratuito (`src/net/mqtt.ts`), cifrados con una clave que sale del código. No necesita cuentas ni servidor propio, pero tampoco hay garantía de servicio: para un uso serio, pon ahí la dirección de uno vuestro.
 - El código sirve también como enlace: `https://vuestra-web/#CODIGO`.
 
 ## Organización

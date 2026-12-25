@@ -7,7 +7,6 @@ import {
 import type { GameState } from '../engine/types';
 import { useDraft } from '../lib/hooks';
 import { dispatch } from '../lib/store';
-import { claudePage } from '../net/claudeRoom';
 import { AWAY_MS, hostGame, isHost, joinGame, type Net, type Problem, useNet } from '../net/session';
 import { cleanCode, CODE_LENGTH } from '../net/transport';
 import { hostName, Waiting } from './Play';
@@ -83,9 +82,6 @@ export function Enter({ mode, code: given = '', onBack, onDone }: { mode: 'host'
         </label>
       </form>
       {!join && <p className="hint">Tu móvil lleva la partida: déjalo encendido y con la app abierta mientras jugáis.</p>}
-      {claudePage()?.use && (
-        <p className="hint">Desde Claude, todos necesitan cuenta y que les hayan compartido esta página con su correo.</p>
-      )}
     </Screen>
   );
 }
@@ -116,7 +112,7 @@ export function Joining({ net, onLeave }: { net: Net; onLeave: () => void }) {
 
 const Code = ({ code }: { code: string }) => {
   const [copied, setCopied] = useState(false);
-  const web = /^https?:$/.test(location.protocol) && !claudePage()?.use;
+  const web = /^https?:$/.test(location.protocol); // en la APK no hay enlace que copiar
   const link = `${location.origin}${location.pathname}#${code}`;
   return (
     <div className="code">

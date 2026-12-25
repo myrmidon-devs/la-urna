@@ -1,4 +1,10 @@
-/** Canal por el que se hablan los móviles. Hay dos: MQTT (web y APK) y la sala de Claude. */
+/**
+ * La vista previa dentro de Claude no deja abrir conexiones: ahí solo se ofrece jugar con
+ * un móvil. La partida con código funciona en la web y en la APK.
+ */
+export const canPlayOnline = (): boolean => !(window as unknown as { claude?: { use?: unknown } }).claude?.use;
+
+/** Canal por el que se hablan los móviles. */
 export type Role = 'host' | 'client';
 export type LinkStatus = 'on' | 'off' | 'failed';
 

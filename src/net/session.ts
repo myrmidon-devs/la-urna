@@ -4,9 +4,8 @@ import type { Action, GameState } from '../engine/types';
 import { loadGame, loadNet, saveNet } from '../lib/storage';
 import { apply, boot, getState, replaceState, setClockOffset, setPersist, setRouter } from '../lib/store';
 import { type Cipher, cipherFor } from './cipher';
-import { claudePage, openClaudeRoom } from './claudeRoom';
 import { openMqtt } from './mqtt';
-import { type Link, type LinkStatus, newCode, type Role } from './transport';
+import { canPlayOnline, type Link, type LinkStatus, newCode, type Role } from './transport';
 
 /**
  * Cada uno con su móvil. Quien crea la partida tiene el estado bueno y ejecuta el motor.
@@ -260,8 +259,7 @@ function connect(role: Role, code: string, me: string, name: string): void {
       const c = await cipherFor(code);
       if (mine !== run) return;
       cipher = c;
-      const open = claudePage()?.use ? openClaudeRoom : openMqtt;
-      const l = await open(`${code}:${c.room}`, role, onMessage, onStatus);
+      const l = await openMqtt(`${code}:${c.room}`, role, onMessage, onStatus);
       if (mine !== run) return l.close();
       link = l;
       if (role === 'host') broadcast();
@@ -345,6 +343,7 @@ export function leaveGame(): void {
 export function resume(): void {
   const n = loadNet();
   if (!n) return;
+  if (!canPlayOnline()) return saveNet(null);
   if (n.role === 'client') {
     joinGame(n.code, n.name, n.me);
     return;

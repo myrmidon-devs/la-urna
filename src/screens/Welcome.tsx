@@ -5,7 +5,8 @@ interface Props {
   canContinue: boolean;
   onContinue: () => void;
   onNew: () => void;
-  onJoin: () => void;
+  /** Sin él, no se ofrece entrar con código. */
+  onJoin?: () => void;
   onDemo: () => void;
   onSound: () => void;
 }
@@ -22,7 +23,7 @@ export function Welcome({ canContinue, onContinue, onNew, onJoin, onDemo, onSoun
         <div className="column">
           {canContinue && <Button onClick={onContinue}>CONTINUAR PARTIDA</Button>}
           <Button kind={canContinue ? 'pass' : 'primary'} onClick={onNew}>{canContinue ? 'EMPEZAR DE CERO' : 'NUEVA PARTIDA'}</Button>
-          <Button kind="pass" onClick={onJoin}>UNIRME CON UN CÓDIGO</Button>
+          {onJoin && <Button kind="pass" onClick={onJoin}>UNIRME CON UN CÓDIGO</Button>}
           <div className="links">
             <Button kind="quiet" onClick={onDemo}>Partida de ejemplo</Button>
             <Button kind="quiet" onClick={onSound}>Probar sonido</Button>

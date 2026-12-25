@@ -10,7 +10,7 @@ import { useGhostTapGuard, useWakeLock } from './lib/hooks';
 import { clearDrafts } from './lib/storage';
 import { dispatch, gameNow, getState, useGame } from './lib/store';
 import { isGiver, leaveGame, useNet } from './net/session';
-import { cleanCode, CODE_LENGTH } from './net/transport';
+import { canPlayOnline, cleanCode, CODE_LENGTH } from './net/transport';
 import { Enter, HowToPlay, Joining, Lobby, OnlineWords } from './screens/Online';
 import { Paused, Playing, Ready, RoundIntro, TurnEnd } from './screens/Play';
 import { Final, RoundEnd } from './screens/Results';
@@ -24,7 +24,7 @@ type Panel = 'home' | 'mode' | 'host' | 'join' | null;
 /** Enlace de invitación: la dirección acaba en #CÓDIGO. */
 const invited = (): string => {
   const code = cleanCode(location.hash.slice(1));
-  return code.length === CODE_LENGTH ? code : '';
+  return canPlayOnline() && code.length === CODE_LENGTH ? code : '';
 };
 
 function startNew(): void {
@@ -119,7 +119,7 @@ export function App() {
     dispatch({ type: 'PAUSE', now: gameNow() });
     begin(startNew);
   };
-  const newGame = () => begin(() => { startNew(); setPanel('mode'); });
+  const newGame = () => begin(() => { startNew(); if (canPlayOnline()) setPanel('mode'); });
   const leave = () => {
     leaveGame();
     setGame((n) => n + 1);
@@ -146,7 +146,7 @@ export function App() {
           canContinue={inProgress || guest}
           onContinue={() => setAtHome(false)}
           onNew={newGame}
-          onJoin={() => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); })}
+          onJoin={canPlayOnline() ? () => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); }) : undefined}
           onDemo={() => begin(startDemo)}
           onSound={testSound}
         />

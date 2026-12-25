@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { clearDrafts, isSaved, loadGame, saveGame } from './lib/storage';
 import { getNet, resume } from './net/session';
+import { canPlayOnline } from './net/transport';
 import { boot, getState } from './lib/store';
 
 interface Hot {
@@ -14,7 +15,9 @@ const hot = (window as unknown as { claude?: { hot?: Hot } }).claude?.hot;
 
 function start(data?: unknown): void {
   clearDrafts('palabras'); // restos de versiones anteriores
-  boot(isSaved(data) ? data : loadGame());
+  const saved = isSaved(data) ? data : loadGame();
+  // Una partida en línea no puede seguir donde no hay conexión.
+  boot(saved?.state.hostId && !canPlayOnline() ? null : saved);
   resume();
   createRoot(document.getElementById('root')!).render(<App />);
 }

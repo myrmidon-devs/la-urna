@@ -32,7 +32,7 @@ from cryptography.x509.oid import NameOID
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKAGE, LABEL = 'com.laurna.juego', 'La Urna'
-VERSION_CODE, VERSION_NAME = 3, '1.2'
+VERSION_CODE, VERSION_NAME = 4, '1.3'
 MIN_SDK, TARGET_SDK = 24, 34
 ICON_PATH = 'res/mipmap-xxxhdpi-v4/ic_launcher.png'
 ICON_ID = 0x7F010000
