@@ -1,0 +1,265 @@
+import { type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
+import { CountUp } from '../components/CountUp';
+import { RoundArt } from '../components/RoundArt';
+import { Rules } from '../components/Rules';
+import { ScoreBar } from '../components/ScoreBar';
+import { Button, ResetContext, Screen, Title } from '../components/ui';
+import { canPass, playerName, turnPoints, TURN_MS, wordsLeft, wordText } from '../engine/engine';
+import { ROUNDS } from '../engine/rounds';
+import type { GameState } from '../engine/types';
+import { sounds } from '../lib/audio';
+import { useFitText, useTimeLeft, useWakeLock } from '../lib/hooks';
+import { dispatch, getState } from '../lib/store';
+
+interface Props {
+  s: GameState;
+  onMenu: () => void;
+}
+
+const next = () => dispatch({ type: 'NEXT' });
+export const words = (n: number) => `${n} ${n === 1 ? 'palabra' : 'palabras'}`;
+
+export function RoundIntro({ s, onMenu }: Props) {
+  const r = ROUNDS[s.round]!;
+  return (
+    <Screen
+      tone={`r${s.round}`}
+      top={<ScoreBar s={s} onMenu={onMenu} />}
+      footer={<Button className="dark" onClick={() => dispatch({ type: 'ROUND_READY' })}>ENTENDIDO</Button>}
+    >
+      <div className="round-head">
+        <RoundArt icon={r.icon} />
+        <Title>{r.name}</Title>
+        <p className="goal">{r.goal}</p>
+      </div>
+      <Rules r={r} />
+      {s.round > 0 && <p className="hint">Han vuelto las {words(s.words.length)} de siempre, mezcladas de nuevo.</p>}
+    </Screen>
+  );
+}
+
+export function Clock({ ms }: { ms: number }) {
+  const seconds = Math.ceil(ms / 1000);
+  const length = 2 * Math.PI * 52;
+  return (
+    <div className={`clock ${ms > 0 && seconds <= 10 ? 'hurry' : ''}`} role="timer" aria-label={`${seconds} segundos`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" className="track" />
+        <circle cx="60" cy="60" r="52" className="fill" strokeDasharray={length} strokeDashoffset={length * (1 - ms / TURN_MS)} />
+      </svg>
+      <b>{seconds}</b>
+    </div>
+  );
+}
+
+export function Ready({ s, onMenu }: Props) {
+  const t = s.turn!;
+  return (
+    <Screen
+      tone={`t${t.team}`}
+      className="ready"
+      top={<ScoreBar s={s} onMenu={onMenu} />}
+      footer={
+        <Button
+          className="dark"
+          onClick={() => {
+            sounds.start();
+            dispatch({ type: 'START_TURN', now: Date.now() });
+          }}
+        >
+          COMENZAR TURNO
+        </Button>
+      }
+    >
+      <p className="lead">Le toca a</p>
+      <Title>{s.teams[t.team]}</Title>
+      <Clock ms={TURN_MS} />
+      <p className="lead">Da las pistas <strong>{playerName(s, t.playerId)}</strong></p>
+      <p className="hint center">
+        {ROUNDS[s.round]!.name}. {wordsLeft(s) === 1 ? 'Queda' : 'Quedan'} {words(wordsLeft(s))} en la urna.
+      </p>
+    </Screen>
+  );
+}
+
+type FxKind = 'hit' | 'pass';
+
+/** Papeleta que se va: a la puntuación si es acierto, fuera de la mesa si se pasa. */
+interface Fx {
+  key: number;
+  kind: FxKind;
+  text: string;
+  streak: number;
+  dx: number;
+  dy: number;
+}
+
+const FX_MS = 800;
+const BITS = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i / 16) * Math.PI * 2 + (i % 3) * 0.2;
+  const reach = 120 + (i % 4) * 38;
+  return {
+    '--x': `${Math.round(Math.cos(angle) * reach)}px`,
+    '--y': `${Math.round(Math.sin(angle) * reach)}px`,
+    '--r': `${(i % 2 ? 1 : -1) * (180 + i * 20)}deg`,
+    background: ['#ffd23f', '#14803f', '#fffaf2', '#f0386b'][i % 4],
+  } as CSSProperties;
+});
+
+/** Número que salta cada vez que cambia. */
+const Tally = ({ kind, n, label }: { kind: FxKind; n: number; label: string }) => (
+  <span className={`tally ${kind}`} role="img" aria-label={`${n} ${label}`}>
+    <svg viewBox="0 0 24 24"><path d={kind === 'hit' ? 'm5 13 5 5 9-12' : 'M5 5l7 7-7 7M13 5l7 7-7 7'} /></svg>
+    <b key={n} className={n ? 'bump' : ''}>{n}</b>
+  </span>
+);
+
+function WordSlip({ text, fx }: { text: string; fx?: Fx }) {
+  const box = useRef<HTMLDivElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
+  useFitText(box, word, text);
+  return (
+    <div
+      className={`word-slip ${fx ? `gone ${fx.kind}` : ''}`}
+      style={fx && ({ '--dx': `${fx.dx}px`, '--dy': `${fx.dy}px` } as CSSProperties)}
+      aria-hidden={!!fx}
+    >
+      <div ref={box}><span ref={word}>{text}</span></div>
+      {fx && <strong className="stamp">{fx.kind === 'hit' ? '¡ACERTADA!' : 'PASADA'}</strong>}
+    </div>
+  );
+}
+
+export function Playing({ s, onMenu }: Props) {
+  const t = s.turn!;
+  const id = s.current!;
+  const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: 'TICK', now }));
+  const seconds = Math.ceil(ms / 1000);
+  const hurry = seconds <= 10;
+  useWakeLock(true);
+  useEffect(() => {
+    if (seconds > 0 && seconds <= 10) sounds.tick();
+  }, [seconds]);
+
+  const slot = useRef<HTMLDivElement>(null);
+  const [fx, setFx] = useState<Fx[]>([]);
+  const last = fx[fx.length - 1];
+  const [bump, setBump] = useState(0);
+
+  const tap = (type: 'HIT' | 'PASS') => {
+    const text = wordText(s, id);
+    const before = getState();
+    dispatch({ type, wordId: id, now: Date.now() });
+    const after = getState();
+    // Solo se anima lo que el motor ha dado por bueno (un doble toque, por ejemplo, no).
+    if (after === before || after.phase !== 'playing') return;
+    const from = slot.current?.getBoundingClientRect();
+    const to = document.querySelector('.team.active b')?.getBoundingClientRect();
+    const item: Fx = {
+      key: Date.now(),
+      kind: type === 'HIT' ? 'hit' : 'pass',
+      text,
+      streak: after.turn?.streak ?? 0,
+      dx: from && to ? to.x + to.width / 2 - (from.x + from.width / 2) : 0,
+      dy: from && to ? to.y + to.height / 2 - (from.y + from.height / 2) : -400,
+    };
+    if (item.kind === 'hit') setBump((n) => n + 1);
+    setFx((list) => [...list, item]);
+    setTimeout(() => setFx((list) => list.filter((f) => f !== item)), FX_MS);
+  };
+  return (
+    <main className={`screen play tone-t${t.team} ${hurry ? 'hurry' : ''}`}>
+      <ScoreBar s={s} seconds={seconds} bump={bump} onMenu={onMenu} />
+      {last && <div key={last.key} className={`flash ${last.kind}`} />}
+      <div className="stage">
+        <div className="now">
+          <div>
+            <p><strong>{s.teams[t.team]}</strong>{ROUNDS[s.round]!.name}</p>
+            <div className="tallies">
+              <Tally kind="hit" n={t.hits.length} label="acertadas" />
+              <Tally kind="pass" n={t.passes} label="pasadas" />
+            </div>
+          </div>
+          <Clock ms={ms} />
+        </div>
+        <div className="slot" ref={slot}>
+          <WordSlip key={`${id}-${t.passes}-${t.hits.length}`} text={wordText(s, id)} />
+          {fx.map((f) => <WordSlip key={f.key} text={f.text} fx={f} />)}
+          {last?.kind === 'hit' && (
+            <div key={last.key} className="burst" aria-hidden="true">
+              {BITS.map((b, i) => <i key={i} style={b} />)}
+              {last.streak >= 2 && <strong>¡{last.streak} seguidas!</strong>}
+            </div>
+          )}
+        </div>
+      </div>
+      <footer>
+        <div className="column dock">
+          <Button kind="pass" disabled={!canPass(s)} onClick={() => tap('PASS')}>{canPass(s) ? 'PASAR' : 'ÚLTIMA'}</Button>
+          <Button kind="hit" onClick={() => tap('HIT')}>ACERTADA</Button>
+        </div>
+      </footer>
+      <p className="sr" role="status">{hurry ? 'Quedan 10 segundos' : ''}</p>
+    </main>
+  );
+}
+
+export function Paused({ s, onMenu }: Props) {
+  const reset = useContext(ResetContext);
+  return (
+    <Screen
+      tone={`t${s.turn!.team}`}
+      className="ready"
+      top={<ScoreBar s={s} onMenu={onMenu} />}
+      footer={
+        <>
+          <Button className="dark" onClick={() => dispatch({ type: 'RESUME', now: Date.now() })}>REANUDAR TURNO</Button>
+          <Button kind="quiet" onClick={reset}>Empezar de cero</Button>
+        </>
+      }
+    >
+      <p className="lead">{s.teams[s.turn!.team]}</p>
+      <Title>Turno en pausa</Title>
+      <Clock ms={s.remaining} />
+      <p className="hint center">La palabra está tapada. Que {playerName(s, s.turn!.playerId)} coja el móvil antes de seguir.</p>
+    </Screen>
+  );
+}
+
+export function TurnEnd({ s, onMenu }: Props) {
+  const t = s.turn!;
+  const left = wordsLeft(s);
+  const points = turnPoints(t);
+  return (
+    <Screen
+      tone={`t${t.team}`}
+      top={<ScoreBar s={s} onMenu={onMenu} />}
+      footer={<Button className="dark" onClick={next}>{left ? 'SIGUIENTE TURNO' : 'RESULTADOS DE LA RONDA'}</Button>}
+    >
+      <Title>{t.endedBy === 'time' ? '¡Tiempo!' : '¡Urna vacía!'}</Title>
+      <div className="points">
+        <b><CountUp to={points} /></b>
+        <p>
+          <strong>{points === 1 ? 'punto' : 'puntos'} para {s.teams[t.team]}</strong>
+          {t.passes === 0 ? 'Sin pasar ninguna.' : `${t.passes} ${t.passes === 1 ? 'vez pasada' : 'veces pasadas'}.`}{' '}
+          {left ? `${left === 1 ? 'Queda' : 'Quedan'} ${words(left)} en la urna.` : 'No queda ninguna.'}
+          {(t.bestStreak ?? 0) >= 2 && ` Mejor racha: ${t.bestStreak} seguidas.`}
+        </p>
+      </div>
+      {t.hits.length > 0 && (
+        <>
+          <p className="hint">¿Alguna no valía? Tócala y vuelve a la urna.</p>
+          <ul className="hits">
+            {t.hits.map((id, i) => (
+              <li key={id} style={{ animationDelay: `${Math.min(i, 14) * 70}ms` }}>
+                <button type="button" aria-pressed={!t.annulled.includes(id)} onClick={() => dispatch({ type: 'TOGGLE_ANNUL', wordId: id })}>
+                  {wordText(s, id)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Screen>
+  );
+}

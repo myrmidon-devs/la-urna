@@ -1,0 +1,56 @@
+# La Urna
+
+Juego de fiesta de dos a cuatro equipos: cada jugador mete de una a cinco palabras en la urna y se adivinan en cuatro rondas (descripción, una sola palabra, mímica y sonidos). React + TypeScript, sin backend ni cuentas.
+
+## Ponerlo en marcha
+
+Hace falta Node 20 o superior.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # genera dist/index.html
+npm test           # pruebas del motor
+npm run typecheck
+```
+
+Para probarlo en el móvil con `npm run dev`, abre `http://IP-DE-TU-ORDENADOR:5173` en la misma wifi.
+
+`dist/index.html` es un único archivo con todo dentro: se puede subir tal cual a cualquier alojamiento estático. Las tipografías se cargan de Google Fonts; sin conexión se usan las del sistema.
+
+## App de Android
+
+```bash
+npm run build
+pip install cryptography
+python3 android/build_apk.py clave.pem   # genera dist/LaUrna.apk
+```
+
+El script empaqueta `dist/index.html` en una APK sin necesitar el SDK de Android. La primera vez crea `clave.pem`: guárdala y no la subas al repositorio, porque las actualizaciones tienen que firmarse con la misma. Para publicar una versión nueva, sube `VERSION_CODE` en el script.
+
+## Organización
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/engine` | Reglas del juego. Funciones puras, sin React ni navegador |
+| `src/lib` | Estado, guardado, sonido y hooks |
+| `src/components` | Piezas reutilizables |
+| `src/screens` | Pantallas |
+| `android` | Generador de la APK, icono y tipografía de títulos (licencia OFL) |
+| `tests` | Pruebas del motor, con 500 partidas simuladas |
+
+## Reglas que fija el motor
+
+- **Puntos:** no se guardan aparte, se calculan a partir de los turnos jugados.
+- **Tiempo:** se compara con la hora de fin del turno. Un toque en el segundo 60 o después no puntúa.
+- **Pasar:** la palabra se aparta. Si la urna se agota, las pasadas vuelven a salir en el mismo turno; si no, vuelven al acabar. La última palabra no se puede pasar.
+- **Rondas:** acaban al acertar todas las palabras, aunque sobre tiempo. El orden de los equipos sigue alternándose de una ronda a otra.
+- **Sin trampas:** las palabras metidas en la urna no se pueden ver ni cambiar, y lo que se está escribiendo no se guarda hasta pulsar A LA URNA.
+- **Recarga:** el turno en marcha vuelve en pausa, con el tiempo que quedaba y la palabra tapada.
+
+## Cambios habituales
+
+- Duración del turno, palabras recomendadas y número de equipos y jugadores: constantes al principio de `src/engine/engine.ts`.
+- Palabras de ejemplo: `src/engine/samples.ts`.
+- Textos de las rondas: `src/engine/rounds.ts`.
+- Colores: variables al principio de `src/styles.css`.
