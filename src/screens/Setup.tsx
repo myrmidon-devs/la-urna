@@ -1,5 +1,5 @@
-import { type FormEvent, useState } from 'react';
-import { Button, Screen, SetupTop, Title } from '../components/ui';
+import { type FormEvent, useContext, useState } from 'react';
+import { Button, ResetContext, Screen, SetupTop, Title } from '../components/ui';
 import { Urn } from '../components/Urn';
 import {
   checkPlayers, checkTeams, checkWords, fitTeams, freshSamples, isDone, MAX_PLAYERS, MAX_TEAMS, MAX_WORD_LENGTH,
@@ -38,6 +38,7 @@ const Stepper = ({ value, min, max, label, less, more, onLess, onMore }: Stepper
 const TEAM_IDEAS = ['Los Croquetas', 'Las Verbenas', 'Los Sin Siesta', 'Las Palmeras'];
 
 export function Teams({ s }: { s: GameState }) {
+  const reset = useContext(ResetContext);
   const [names, setNames] = useDraft<string[]>('equipos', () => s.teams);
   const [error, setError] = useState('');
   const submit = (e: FormEvent) => {
@@ -52,7 +53,7 @@ export function Teams({ s }: { s: GameState }) {
   };
   return (
     <Screen
-      top={<SetupTop step={1} onBack={back} />}
+      top={<SetupTop step={1} onBack={s.hostId ? reset : back} />}
       footer={
         <>
           <p className="error" role="alert">{error}</p>
@@ -91,9 +92,46 @@ const newPlayer = (team: TeamIndex): Player => ({
   team,
 });
 
-const NUMBERS = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'];
-const ORDINALS = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta'];
+export const NUMBERS = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'];
+export const ORDINALS = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta'];
 const plural = (n: number) => (n === 1 ? 'palabra' : 'palabras');
+
+/** null = seguir la recomendación, que cambia sola con el número de jugadores. */
+export const useAmount = (s: GameState) =>
+  useDraft<number | null>('cantidad', () =>
+    s.players.length > 1 && s.words.length > 0 && wordsEach(s) !== recommendedWords(s.players.length) ? wordsEach(s) : null,
+  );
+
+interface AmountProps {
+  s: GameState;
+  players: number;
+  chosen: number | null;
+  onChoose: (n: number | null) => void;
+}
+
+export function Amount({ s, players, chosen, onChoose }: AmountProps) {
+  const advice = recommendedWords(players);
+  const each = chosen ?? advice;
+  const pick = (n: number) => onChoose(n === advice ? null : n);
+  return (
+    <section className="amount" aria-label="Palabras por persona">
+      <h2>Palabras por persona</h2>
+      <Stepper
+        value={each} min={1} max={MAX_WORDS_PER_PLAYER}
+        label="Palabras por persona" less="Menos palabras" more="Más palabras"
+        onLess={() => pick(each - 1)} onMore={() => pick(each + 1)}
+      />
+      <p>
+        Para {players} jugadores recomendamos <strong>{advice} {plural(advice)}</strong> cada uno.{' '}
+        Con {each} habrá {players * each} en la urna.
+      </p>
+      {each !== advice && <button type="button" onClick={() => onChoose(null)}>Usar la recomendación</button>}
+      {s.words.length > 0 && each !== wordsEach(s) && (
+        <p className="error">Si cambiáis el número, habrá que volver a escribir todas las palabras.</p>
+      )}
+    </section>
+  );
+}
 
 export function Players({ s }: { s: GameState }) {
   const teams = s.teams.length;
@@ -104,13 +142,8 @@ export function Players({ s }: { s: GameState }) {
     // Si ha cambiado el número de equipos: jugadores suficientes y repartidos entre todos.
     (saved) => fitTeams([...saved, ...Array.from({ length: Math.max(0, min - saved.length) }, () => newPlayer(teams))], teams),
   );
-  // null = seguir la recomendación, que cambia sola con el número de jugadores.
-  const [chosen, setChosen] = useDraft<number | null>('cantidad', () =>
-    s.players.length && wordsEach(s) !== recommendedWords(s.players.length) ? wordsEach(s) : null,
-  );
-  const advice = recommendedWords(list.length);
-  const each = chosen ?? advice;
-  const pick = (n: number) => setChosen(n === advice ? null : n);
+  const [chosen, setChosen] = useAmount(s);
+  const each = chosen ?? recommendedWords(list.length);
   const [error, setError] = useState('');
   const change = (next: Player[]) => {
     setError('');
@@ -143,22 +176,7 @@ export function Players({ s }: { s: GameState }) {
         label="Número de jugadores" less="Quitar el último jugador" more="Añadir jugador"
         onLess={() => change(list.slice(0, -1))} onMore={add}
       />
-      <section className="amount" aria-label="Palabras por persona">
-        <h2>Palabras por persona</h2>
-        <Stepper
-          value={each} min={1} max={MAX_WORDS_PER_PLAYER}
-          label="Palabras por persona" less="Menos palabras" more="Más palabras"
-          onLess={() => pick(each - 1)} onMore={() => pick(each + 1)}
-        />
-        <p>
-          Para {list.length} jugadores recomendamos <strong>{advice} {plural(advice)}</strong> cada uno.{' '}
-          Con {each} habrá {list.length * each} en la urna.
-        </p>
-        {each !== advice && <button type="button" onClick={() => setChosen(null)}>Usar la recomendación</button>}
-        {s.words.length > 0 && each !== wordsEach(s) && (
-          <p className="error">Si cambiáis el número, habrá que volver a escribir todas las palabras.</p>
-        )}
-      </section>
+      <Amount s={s} players={list.length} chosen={chosen} onChoose={setChosen} />
       <p className="hint">Escribid los nombres y tocad el equipo para cambiarlo.</p>
       <form id="players" className="players" onSubmit={submit}>
         {list.map((p, i) => (
@@ -238,7 +256,7 @@ function PassPhone({ s }: { s: GameState }) {
   );
 }
 
-const MESSAGES: Record<WordError, string> = {
+export const MESSAGES: Record<WordError, string> = {
   empty: 'Falta esta palabra.',
   repeated: 'Esta ya la has escrito.',
   taken: 'Esa ya está en la urna. Piensa otra.',

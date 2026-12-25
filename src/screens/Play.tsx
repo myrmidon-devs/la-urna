@@ -1,4 +1,4 @@
-import { type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useContext, type ReactNode, useEffect, useRef, useState } from 'react';
 import { CountUp } from '../components/CountUp';
 import { RoundArt } from '../components/RoundArt';
 import { Rules } from '../components/Rules';
@@ -9,7 +9,8 @@ import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { sounds } from '../lib/audio';
 import { useFitText, useTimeLeft, useWakeLock } from '../lib/hooks';
-import { dispatch, getState } from '../lib/store';
+import { dispatch, gameNow, getState } from '../lib/store';
+import { AWAY_MS, isGiver, isHost, useNet } from '../net/session';
 
 interface Props {
   s: GameState;
@@ -19,13 +20,36 @@ interface Props {
 const next = () => dispatch({ type: 'NEXT' });
 export const words = (n: number) => `${n} ${n === 1 ? 'palabra' : 'palabras'}`;
 
+/** En lugar del botón, para quien no tiene que pulsar nada en este momento. */
+export const Waiting = ({ children }: { children: ReactNode }) => <p className="waiting" role="status">{children}</p>;
+
+export const hostName = (s: GameState): string => playerName(s, s.hostId ?? '');
+
+/** Quien creó la partida puede pasar el turno si a alguien se le ha ido el móvil. */
+function ChangeGiver({ s }: { s: GameState }) {
+  const net = useNet();
+  if (net?.role !== 'host') return null;
+  const id = s.turn!.playerId;
+  const away = id !== net.me && Date.now() - (net.seen[id] ?? 0) > AWAY_MS;
+  return (
+    <>
+      {away && <p className="error">El móvil de {playerName(s, id)} no responde.</p>}
+      <Button kind="quiet" onClick={() => dispatch({ type: 'CHANGE_GIVER' })}>Que dé las pistas otra persona</Button>
+    </>
+  );
+}
+
 export function RoundIntro({ s, onMenu }: Props) {
   const r = ROUNDS[s.round]!;
   return (
     <Screen
       tone={`r${s.round}`}
       top={<ScoreBar s={s} onMenu={onMenu} />}
-      footer={<Button className="dark" onClick={() => dispatch({ type: 'ROUND_READY' })}>ENTENDIDO</Button>}
+      footer={
+        isHost()
+          ? <Button className="dark" onClick={() => dispatch({ type: 'ROUND_READY' })}>ENTENDIDO</Button>
+          : <Waiting>{hostName(s)} empieza la ronda cuando estéis listos.</Waiting>
+      }
     >
       <div className="round-head">
         <RoundArt icon={r.icon} />
@@ -53,31 +77,67 @@ export function Clock({ ms }: { ms: number }) {
 }
 
 export function Ready({ s, onMenu }: Props) {
+  const net = useNet();
   const t = s.turn!;
+  const mine = isGiver(s);
+  const giver = playerName(s, t.playerId);
   return (
     <Screen
       tone={`t${t.team}`}
       className="ready"
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
-        <Button
-          className="dark"
-          onClick={() => {
-            sounds.start();
-            dispatch({ type: 'START_TURN', now: Date.now() });
-          }}
-        >
-          COMENZAR TURNO
-        </Button>
+        <>
+          {mine ? (
+            <Button
+              className="dark"
+              onClick={() => {
+                sounds.start();
+                dispatch({ type: 'START_TURN', now: gameNow() });
+              }}
+            >
+              COMENZAR TURNO
+            </Button>
+          ) : (
+            <Waiting>Esperando a que {giver} empiece.</Waiting>
+          )}
+          <ChangeGiver s={s} />
+        </>
       }
     >
       <p className="lead">Le toca a</p>
       <Title>{s.teams[t.team]}</Title>
       <Clock ms={TURN_MS} />
-      <p className="lead">Da las pistas <strong>{playerName(s, t.playerId)}</strong></p>
+      <p className="lead">{net && mine ? <strong>Tú das las pistas</strong> : <>Da las pistas <strong>{giver}</strong></>}</p>
       <p className="hint center">
         {ROUNDS[s.round]!.name}. {wordsLeft(s) === 1 ? 'Queda' : 'Quedan'} {words(wordsLeft(s))} en la urna.
       </p>
+    </Screen>
+  );
+}
+
+/** Durante un turno, lo que ven los móviles que no tienen la palabra. */
+function Watching({ s, onMenu }: Props) {
+  const net = useNet();
+  const t = s.turn!;
+  const giver = playerName(s, t.playerId);
+  const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: 'TICK', now }));
+  const seconds = Math.ceil(ms / 1000);
+  const ours = s.players.find((p) => p.id === net?.me)?.team === t.team;
+  return (
+    <Screen
+      tone={`t${t.team}`}
+      className={`ready play ${seconds <= 10 ? 'hurry' : ''}`}
+      top={<ScoreBar s={s} seconds={seconds} onMenu={onMenu} />}
+    >
+      <p className="lead">{giver} da las pistas</p>
+      <Title>{ours ? '¡Adivinad!' : `Turno de ${s.teams[t.team]}`}</Title>
+      <Clock ms={ms} />
+      <div className="tallies">
+        <Tally kind="hit" n={t.hits.length} label="acertadas" />
+        <Tally kind="pass" n={t.passes} max={MAX_PASSES} label="pasadas" />
+      </div>
+      <p className="hint center">{ROUNDS[s.round]!.name}. {ours ? 'Decidlo en voz alta: marca los aciertos quien da las pistas.' : 'Vigilad que no hagan trampas.'}</p>
     </Screen>
   );
 }
@@ -130,7 +190,9 @@ function WordSlip({ text, fx }: { text: string; fx?: Fx }) {
   );
 }
 
-export function Playing({ s, onMenu }: Props) {
+export const Playing = (p: Props) => (isGiver(p.s) ? <Giving {...p} /> : <Watching {...p} />);
+
+function Giving({ s, onMenu }: Props) {
   const t = s.turn!;
   const id = s.current!;
   const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: 'TICK', now }));
@@ -149,7 +211,7 @@ export function Playing({ s, onMenu }: Props) {
   const tap = (type: 'HIT' | 'PASS') => {
     const text = wordText(s, id);
     const before = getState();
-    dispatch({ type, wordId: id, now: Date.now() });
+    dispatch({ type, wordId: id, now: gameNow() });
     const after = getState();
     // Solo se anima lo que el motor ha dado por bueno (un doble toque, por ejemplo, no).
     if (after === before || after.phase !== 'playing') return;
@@ -208,7 +270,10 @@ export function Playing({ s, onMenu }: Props) {
 }
 
 export function Paused({ s, onMenu }: Props) {
+  const net = useNet();
   const reset = useContext(ResetContext);
+  const giver = playerName(s, s.turn!.playerId);
+  const mine = isGiver(s);
   return (
     <Screen
       tone={`t${s.turn!.team}`}
@@ -216,15 +281,20 @@ export function Paused({ s, onMenu }: Props) {
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
         <>
-          <Button className="dark" onClick={() => dispatch({ type: 'RESUME', now: Date.now() })}>REANUDAR TURNO</Button>
-          <Button kind="quiet" onClick={reset}>Empezar de cero</Button>
+          {mine ? (
+            <Button className="dark" onClick={() => dispatch({ type: 'RESUME', now: gameNow() })}>REANUDAR TURNO</Button>
+          ) : (
+            <Waiting>Esperando a que {giver} siga.</Waiting>
+          )}
+          <ChangeGiver s={s} />
+          {!net && <Button kind="quiet" onClick={reset}>Empezar de cero</Button>}
         </>
       }
     >
       <p className="lead">{s.teams[s.turn!.team]}</p>
       <Title>Turno en pausa</Title>
       <Clock ms={s.remaining} />
-      <p className="hint center">La palabra está tapada. Que {playerName(s, s.turn!.playerId)} coja el móvil antes de seguir.</p>
+      {mine && <p className="hint center">La palabra está tapada.{!net && ` Que ${giver} coja el móvil antes de seguir.`}</p>}
     </Screen>
   );
 }
@@ -233,11 +303,16 @@ export function TurnEnd({ s, onMenu }: Props) {
   const t = s.turn!;
   const left = wordsLeft(s);
   const points = turnPoints(t);
+  const mine = isGiver(s) || isHost();
   return (
     <Screen
       tone={`t${t.team}`}
       top={<ScoreBar s={s} onMenu={onMenu} />}
-      footer={<Button className="dark" onClick={next}>{left ? 'SIGUIENTE TURNO' : 'RESULTADOS DE LA RONDA'}</Button>}
+      footer={
+        mine
+          ? <Button className="dark" onClick={next}>{left ? 'SIGUIENTE TURNO' : 'RESULTADOS DE LA RONDA'}</Button>
+          : <Waiting>Esperando a que {playerName(s, t.playerId)} termine de revisar.</Waiting>
+      }
     >
       <Title>{t.endedBy === 'time' ? '¡Tiempo!' : '¡Urna vacía!'}</Title>
       <div className="points">
@@ -251,11 +326,11 @@ export function TurnEnd({ s, onMenu }: Props) {
       </div>
       {t.hits.length > 0 && (
         <>
-          <p className="hint">¿Alguna no valía? Tócala y vuelve a la urna.</p>
+          <p className="hint">{mine ? '¿Alguna no valía? Tócala y vuelve a la urna.' : 'Palabras acertadas:'}</p>
           <ul className="hits">
             {t.hits.map((id, i) => (
               <li key={id} style={{ animationDelay: `${Math.min(i, 14) * 70}ms` }}>
-                <button type="button" aria-pressed={!t.annulled.includes(id)} onClick={() => dispatch({ type: 'TOGGLE_ANNUL', wordId: id })}>
+                <button type="button" disabled={!mine} aria-pressed={!t.annulled.includes(id)} onClick={() => dispatch({ type: 'TOGGLE_ANNUL', wordId: id })}>
                   {wordText(s, id)}
                 </button>
               </li>

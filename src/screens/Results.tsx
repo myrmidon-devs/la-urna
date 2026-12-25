@@ -7,7 +7,8 @@ import { leaders, playerName, score, TOTAL_ROUNDS, turnPoints } from '../engine/
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { dispatch } from '../lib/store';
-import { words } from './Play';
+import { isHost } from '../net/session';
+import { hostName, Waiting, words } from './Play';
 
 /** Barras enfrentadas de una ronda. */
 function RoundBars({ s, round }: { s: GameState; round: number }) {
@@ -51,7 +52,11 @@ export function RoundEnd({ s, onMenu }: { s: GameState; onMenu: () => void }) {
     <Screen
       tone={`r${s.round}`}
       top={<ScoreBar s={s} onMenu={onMenu} />}
-      footer={<Button className="dark" onClick={() => dispatch({ type: 'NEXT' })}>{last ? 'VER EL RESULTADO FINAL' : `IR A LA RONDA ${s.round + 2}`}</Button>}
+      footer={
+        isHost()
+          ? <Button className="dark" onClick={() => dispatch({ type: 'NEXT' })}>{last ? 'VER EL RESULTADO FINAL' : `IR A LA RONDA ${s.round + 2}`}</Button>
+          : <Waiting>Esperando a {hostName(s)}.</Waiting>
+      }
     >
       <Title>{top.length > 1 ? 'Ronda empatada' : `Ronda para ${s.teams[top[0]!]}`}</Title>
       <Totals s={s} />
@@ -82,7 +87,9 @@ export function Final({ s, onHome }: { s: GameState; onHome: () => void }) {
       className="final"
       footer={
         <>
-          <Button onClick={() => dispatch({ type: 'REMATCH' })}>REVANCHA CON PALABRAS NUEVAS</Button>
+          {isHost()
+            ? <Button onClick={() => dispatch({ type: 'REMATCH' })}>REVANCHA CON PALABRAS NUEVAS</Button>
+            : <Waiting>Si {hostName(s)} pide la revancha, seguís jugando aquí.</Waiting>}
           <Button kind="quiet" onClick={onHome}>Volver al inicio</Button>
         </>
       }

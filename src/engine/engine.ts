@@ -11,6 +11,7 @@ export const MAX_TEAMS = 4;
 export const MIN_PER_TEAM = 2;
 export const MAX_PLAYERS = 20;
 export const MAX_WORD_LENGTH = 28;
+export const MAX_NAME_LENGTH = 16;
 /** Dos toques más seguidos que esto se tratan como uno solo. */
 export const TAP_GUARD_MS = 350;
 
@@ -106,7 +107,7 @@ export const passesLeft = (s: GameState): number => Math.max(0, MAX_PASSES - (s.
 export const canPass = (s: GameState): boolean => passesLeft(s) > 0 && s.urn.length + s.aside.length > 0;
 
 export const isSetup = (s: GameState): boolean =>
-  ['welcome', 'teams', 'players', 'words', 'summary'].includes(s.phase);
+  ['welcome', 'teams', 'lobby', 'players', 'words', 'summary'].includes(s.phase);
 
 export type WordError = 'empty' | 'repeated' | 'taken';
 
@@ -233,6 +234,26 @@ function acceptsTap(s: GameState, wordId: string, now: number): boolean {
   );
 }
 
+function withWords(s: GameState, playerId: string, texts: string[]): GameState {
+  const mine: Word[] = texts.map((t, i) => ({
+    id: `${playerId}-${i}`,
+    text: cleanText(t).slice(0, MAX_WORD_LENGTH),
+    playerId,
+  }));
+  return { ...s, words: [...s.words, ...mine] };
+}
+
+/** Dos «Ana» en la misma partida: la segunda pasa a ser «Ana 2». */
+function freeName(s: GameState, wanted: string): string {
+  const base = cleanText(wanted).slice(0, MAX_NAME_LENGTH) || 'Jugador';
+  const taken = new Set(s.players.map((p) => normalize(p.name)));
+  let name = base;
+  for (let n = 2; taken.has(normalize(name)); n++) name = `${base.slice(0, MAX_NAME_LENGTH - 3)} ${n}`;
+  return name;
+}
+
+const clampWords = (n: number): number => Math.min(MAX_WORDS_PER_PLAYER, Math.max(1, Math.round(n) || 1));
+
 const nextWriter = (s: GameState): string | null =>
   s.players.find((p) => !isDone(s, p.id))?.id ?? null;
 
@@ -251,13 +272,13 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
 
     case 'SET_TEAMS': {
       if (s.phase !== 'teams' || checkTeams(a.names)) return s;
-      return { ...s, teams: a.names.map(cleanText), players: fitTeams(s.players, a.names.length), phase: 'players' };
+      return { ...s, teams: a.names.map(cleanText), players: fitTeams(s.players, a.names.length), phase: s.hostId ? 'lobby' : 'players' };
     }
 
     case 'SET_PLAYERS': {
       if (s.phase !== 'players' || checkPlayers(a.players, s.teams.length)) return s;
       const players = a.players.map((p) => ({ ...p, name: cleanText(p.name) }));
-      const each = Math.min(MAX_WORDS_PER_PLAYER, Math.max(1, Math.round(a.wordsPerPlayer)));
+      const each = clampWords(a.wordsPerPlayer);
       const ids = new Set(players.map((p) => p.id));
       const next: GameState = {
         ...s,
@@ -286,16 +307,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
     case 'SAVE_WORDS': {
       if (s.phase !== 'words' || !s.writerOpen || s.writerId !== a.playerId || isDone(s, a.playerId)) return s;
       if (a.texts.length !== wordsEach(s) || checkWords(s, a.playerId, a.texts).some(Boolean)) return s;
-      const mine: Word[] = a.texts.map((t, i) => ({
-        id: `${a.playerId}-${i}`,
-        text: cleanText(t).slice(0, MAX_WORD_LENGTH),
-        playerId: a.playerId,
-      }));
-      const next = {
-        ...s,
-        words: [...s.words.filter((w) => w.playerId !== a.playerId), ...mine],
-        writerOpen: false,
-      };
+      const next = { ...withWords(s, a.playerId, a.texts), writerOpen: false };
       return { ...next, writerId: nextWriter(next) };
     }
 
@@ -315,13 +327,17 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
 
     case 'BACK':
       if (s.phase === 'teams') return { ...s, phase: 'welcome' };
+      if (s.phase === 'lobby') return { ...s, phase: 'teams' };
+      if (s.phase === 'words' && s.hostId) return { ...s, phase: 'lobby' };
       if (s.phase === 'players') return { ...s, phase: 'teams' };
       if (s.phase === 'words') return { ...s, phase: 'players', writerOpen: false };
       if (s.phase === 'summary') return { ...s, phase: 'words', writerId: null };
       return s;
 
     case 'START_GAME':
-      return s.phase === 'summary' ? startRound({ ...s, history: [] }, 0, rng) : s;
+      // En línea no hay resumen: se empieza en cuanto todos han enviado sus palabras.
+      if (s.phase !== 'summary' && !(s.hostId && s.phase === 'words' && s.players.every((p) => isDone(s, p.id)))) return s;
+      return startRound({ ...s, history: [] }, 0, rng);
 
     case 'ROUND_READY':
       return s.phase === 'roundIntro' ? prepareTurn(s) : s;
@@ -404,12 +420,61 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
       return s;
     }
 
+    case 'HOST_GAME':
+      return {
+        ...initialState(),
+        phase: 'teams',
+        hostId: a.playerId,
+        players: [{ id: a.playerId, name: freeName(initialState(), a.name), team: 0 }],
+      };
+
+    case 'JOIN': {
+      if (s.phase !== 'lobby' || s.players.some((p) => p.id === a.playerId) || s.players.length >= MAX_PLAYERS) return s;
+      const sizes = s.teams.map((_, t) => teamPlayers(s, t).length);
+      const team = sizes.indexOf(Math.min(...sizes));
+      return { ...s, players: [...s.players, { id: a.playerId, name: freeName(s, a.name), team }] };
+    }
+
+    case 'LEAVE': {
+      if (a.playerId === s.hostId) return s;
+      const players = s.players.filter((p) => p.id !== a.playerId);
+      // Una vez escribiendo, solo se puede quitar a alguien si los equipos siguen completos.
+      const ok = s.phase === 'lobby' || (s.hostId && s.phase === 'words' && !checkPlayers(players, s.teams.length));
+      return ok ? { ...s, players, words: s.words.filter((w) => w.playerId !== a.playerId) } : s;
+    }
+
+    case 'SET_TEAM':
+      return s.phase === 'lobby' && s.teams[a.team] !== undefined
+        ? { ...s, players: s.players.map((p) => (p.id === a.playerId ? { ...p, team: a.team } : p)) }
+        : s;
+
+    case 'START_WORDS': {
+      if (s.phase !== 'lobby' || checkPlayers(s.players, s.teams.length)) return s;
+      const each = clampWords(a.wordsPerPlayer);
+      return { ...s, phase: 'words', wordsPerPlayer: each, words: each === wordsEach(s) ? s.words : [] };
+    }
+
+    case 'SUBMIT_WORDS':
+      return s.hostId && s.phase === 'words' && s.players.some((p) => p.id === a.playerId) && !isDone(s, a.playerId)
+        && a.texts.length === wordsEach(s) && !checkWords(s, a.playerId, a.texts).some(Boolean)
+        ? withWords(s, a.playerId, a.texts)
+        : s;
+
+    case 'CHANGE_GIVER': {
+      // Por si a quien le toca se ha quedado sin batería o sin conexión.
+      if (!s.hostId || !s.turn || (s.phase !== 'ready' && s.phase !== 'paused')) return s;
+      const mates = teamPlayers(s, s.turn.team);
+      const i = mates.findIndex((p) => p.id === s.turn!.playerId);
+      return { ...s, turn: { ...s.turn, playerId: mates[(i + 1) % mates.length]!.id } };
+    }
+
     case 'REMATCH':
       // Mismos equipos y jugadores, urna vacía y marcador a cero. Vale en cualquier momento.
       return checkPlayers(s.players, s.teams.length) === null
         ? {
             ...initialState(),
-            phase: 'words',
+            hostId: s.hostId,
+            phase: s.hostId ? 'lobby' : 'words',
             teams: s.teams,
             players: s.players,
             wordsPerPlayer: s.wordsPerPlayer,
@@ -426,4 +491,16 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
 export function restore(saved: GameState, savedAt: number, rng: Rng = Math.random): GameState {
   const s = { ...saved, writerOpen: false, lastTap: 0 };
   return s.phase === 'playing' ? reduce(s, { type: 'PAUSE', now: savedAt }, rng) : s;
+}
+
+/**
+ * Lo que ven los demás móviles: las palabras viajan en blanco, salvo las del turno,
+ * que necesita quien da las pistas (y las acertadas, para revisarlas al final).
+ */
+export function publicState(s: GameState): GameState {
+  const inTurn = s.turn && ['ready', 'playing', 'paused', 'turnEnd'].includes(s.phase);
+  const visible = new Set(
+    !inTurn ? [] : s.phase === 'turnEnd' ? s.turn!.hits : [...s.urn, ...s.aside, ...s.turn!.hits, s.current ?? ''],
+  );
+  return { ...s, words: s.words.map((w) => (visible.has(w.id) ? w : { ...w, text: '' })) };
 }

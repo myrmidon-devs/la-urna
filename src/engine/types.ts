@@ -4,6 +4,7 @@ export type TeamIndex = number;
 export type Phase =
   | 'welcome'
   | 'teams'
+  | 'lobby' // solo en línea: se van uniendo jugadores
   | 'players'
   | 'words'
   | 'summary'
@@ -55,6 +56,9 @@ export interface GameState {
   writerId: string | null;
   writerOpen: boolean;
 
+  /** Cada uno con su móvil: quién creó la partida. Sin este campo, se juega con un solo móvil. */
+  hostId?: string;
+
   round: number;
   /** Palabras de la ronda que siguen en la urna, ya mezcladas. */
   urn: string[];
@@ -96,4 +100,12 @@ export type Action =
   | { type: 'RESUME'; now: number }
   | { type: 'TOGGLE_ANNUL'; wordId: string }
   | { type: 'NEXT' }
-  | { type: 'REMATCH' };
+  | { type: 'REMATCH' }
+  // Partida en línea
+  | { type: 'HOST_GAME'; playerId: string; name: string }
+  | { type: 'JOIN'; playerId: string; name: string }
+  | { type: 'LEAVE'; playerId: string }
+  | { type: 'SET_TEAM'; playerId: string; team: TeamIndex }
+  | { type: 'START_WORDS'; wordsPerPlayer: number }
+  | { type: 'SUBMIT_WORDS'; playerId: string; texts: string[] }
+  | { type: 'CHANGE_GIVER' };

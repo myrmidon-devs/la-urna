@@ -114,6 +114,32 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .slips li { min-height: 54px; display: grid; place-items: center; text-align: center; padding: 8px 10px; border-radius: 5px; font-weight: 800; line-height: 1.15; color: var(--ink); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; background: linear-gradient(var(--paper) 50%, #ecdccb 50%); }
 
+/* Partida en línea */
+.mode { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; text-align: left; border: 0; border-radius: 18px; padding: 20px 18px; background: var(--team); color: var(--ink); line-height: 1.35; }
+.mode svg { width: 64px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mode strong { display: block; font: 400 23px/1.15 var(--display); margin-bottom: 4px; }
+.enter { display: grid; gap: 16px; }
+.enter label { display: grid; gap: 8px; font-weight: 750; font-size: 18px; }
+.code-input { font: 400 38px/1 var(--display); letter-spacing: .14em; text-align: center; min-height: 76px; text-transform: uppercase; }
+.code-input::placeholder { font: inherit; color: rgb(43 7 25 / .2); }
+.code { background: var(--paper); color: var(--ink); border-radius: 8px; padding: 16px; text-align: center; box-shadow: 0 6px 0 rgb(0 0 0 / .25); display: grid; justify-items: center; }
+.code span { font-weight: 700; }
+.code strong { font: 400 clamp(40px, 14vw, 68px)/1.15 var(--display); letter-spacing: .06em; margin-right: -.06em; user-select: all; -webkit-user-select: all; }
+.code button { border: 0; background: none; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.lobby section { background: var(--team); color: var(--ink); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.lobby h2 { overflow-wrap: anywhere; }
+.lobby ul { display: grid; gap: 6px; flex: 1; align-content: start; }
+.lobby li { display: flex; align-items: center; justify-content: space-between; background: rgb(255 250 242 / .6); border-radius: 8px; padding-left: 10px; min-height: 44px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; animation: pop .35s cubic-bezier(.2, 1.5, .4, 1); }
+.lobby .away { opacity: .6; }
+.lobby li button { flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 12px; }
+.lobby li svg { width: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.lobby .move { min-height: 46px; border: 2px solid var(--ink); border-radius: 12px; background: none; font-weight: 750; font-size: 16px; }
+.waiting { text-align: center; font-weight: 700; padding: 14px 8px; text-wrap: balance; }
+.offline { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top, 0px)); translate: -50% 0; z-index: 9; background: var(--sun); color: var(--ink); font-weight: 750; padding: 8px 16px; border-radius: 20px; white-space: nowrap; font-size: 15px; }
+.who li { display: grid; justify-items: center; }
+.who li > button:not([aria-pressed]) { border: 0; font-size: 14px; text-decoration: underline; padding: 0 6px; min-height: 44px; }
+
 /* Marcador */
 .scorebar { background: var(--ink); color: var(--paper); padding: max(10px, env(safe-area-inset-top, 0px)) var(--side) 8px; }
 .teams { display: flex; gap: 8px; align-items: stretch; max-width: 900px; margin: auto; }

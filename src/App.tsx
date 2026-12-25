@@ -6,17 +6,29 @@ import { ROUNDS } from './engine/rounds';
 import { SAMPLE_PLAYERS, SAMPLE_TEAMS } from './engine/samples';
 import type { Phase } from './engine/types';
 import { isMuted, setMuted, sounds } from './lib/audio';
-import { useGhostTapGuard } from './lib/hooks';
+import { useGhostTapGuard, useWakeLock } from './lib/hooks';
 import { clearDrafts } from './lib/storage';
-import { dispatch, getState, useGame } from './lib/store';
+import { dispatch, gameNow, getState, useGame } from './lib/store';
+import { isGiver, leaveGame, useNet } from './net/session';
+import { cleanCode, CODE_LENGTH } from './net/transport';
+import { Enter, HowToPlay, Joining, Lobby, OnlineWords } from './screens/Online';
 import { Paused, Playing, Ready, RoundIntro, TurnEnd } from './screens/Play';
 import { Final, RoundEnd } from './screens/Results';
 import { Players, Summary, Teams, Words } from './screens/Setup';
 import { Welcome } from './screens/Welcome';
 
-type Modal = 'menu' | 'rules' | 'replace' | null;
+type Modal = 'menu' | 'rules' | 'replace' | 'leave' | null;
+/** Pantallas previas a la partida, que no dependen del motor. */
+type Panel = 'home' | 'mode' | 'host' | 'join' | null;
+
+/** Enlace de invitación: la dirección acaba en #CÓDIGO. */
+const invited = (): string => {
+  const code = cleanCode(location.hash.slice(1));
+  return code.length === CODE_LENGTH ? code : '';
+};
 
 function startNew(): void {
+  leaveGame();
   clearDrafts();
   dispatch({ type: 'NEW_GAME' });
 }
@@ -35,9 +47,14 @@ function startDemo(): void {
 
 export function App() {
   const s = useGame();
+  const net = useNet();
+  const guest = net?.role === 'client';
+  useWakeLock(net !== null);
   const inProgress = s.phase !== 'welcome' && s.phase !== 'final';
   // Al abrir con una partida a medias se elige: continuarla o empezar de cero.
-  const [atHome, setAtHome] = useState(inProgress);
+  const [panel, setPanel] = useState<Panel>(() => (invited() && !net ? 'join' : inProgress || net ? 'home' : null));
+  const setAtHome = (on: boolean) => setPanel(on ? 'home' : null);
+  const atHome = panel === 'home';
   // Cambia con cada partida nueva para que ninguna pantalla conserve datos de la anterior.
   const [game, setGame] = useState(0);
   const [modal, setModal] = useState<Modal>(null);
@@ -46,7 +63,7 @@ export function App() {
 
   // Al salir de la app, bloquear el móvil o recargar, el turno se queda en pausa.
   useEffect(() => {
-    const pause = () => dispatch({ type: 'PAUSE', now: Date.now() });
+    const pause = () => dispatch({ type: 'PAUSE', now: gameNow() });
     const onHide = () => document.hidden && pause();
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', pause);
@@ -68,6 +85,7 @@ export function App() {
       return;
     }
     if (s.phase === 'turnEnd') (s.turn?.endedBy === 'time' ? sounds.alarm : sounds.fanfare)();
+    else if (!isGiver(s)) return; // en línea solo suena el móvil de quien da las pistas
     else if (hits > b.hits) sounds.hit(s.turn?.streak);
     else if (passes > b.passes) sounds.pass();
   }, [s.phase, hits, passes, s.turn?.endedBy, s.turn?.streak]);
@@ -79,26 +97,34 @@ export function App() {
   };
 
   const openMenu = () => {
-    dispatch({ type: 'PAUSE', now: Date.now() });
+    dispatch({ type: 'PAUSE', now: gameNow() });
     // Si el tiempo se agotó justo al abrirlo, manda la pantalla de resultados.
     if (getState().phase !== 'turnEnd' || s.phase === 'turnEnd') setModal('menu');
   };
   const begin = (start: () => void) => {
     const go = () => {
+      setAtHome(false);
       start();
       setGame((n) => n + 1);
-      setAtHome(false);
       setModal(null);
     };
-    if (inProgress) {
+    if (inProgress || net) {
       setPending(() => go);
       setModal('replace');
     } else go();
   };
   const close = () => setModal(null);
   const askReset = () => {
-    dispatch({ type: 'PAUSE', now: Date.now() });
+    if (guest) return setModal('leave');
+    dispatch({ type: 'PAUSE', now: gameNow() });
     begin(startNew);
+  };
+  const newGame = () => begin(() => { startNew(); setPanel('mode'); });
+  const leave = () => {
+    leaveGame();
+    setGame((n) => n + 1);
+    setAtHome(true);
+    close();
   };
   const samePlayers = () => {
     dispatch({ type: 'REMATCH' });
@@ -108,12 +134,19 @@ export function App() {
   };
 
   const screen = () => {
+    if (panel === 'mode')
+      return <HowToPlay onBack={() => { dispatch({ type: 'BACK' }); setPanel(null); }} onOne={() => setPanel(null)} onMany={() => setPanel('host')} />;
+    if (panel === 'host') return <Enter mode="host" onBack={() => setPanel('mode')} onDone={() => setPanel(null)} />;
+    if (panel === 'join')
+      return <Enter mode="join" code={invited()} onBack={() => setPanel('home')} onDone={() => setPanel(null)} />;
+    if (!atHome && net && guest && (!net.synced || net.problem)) return <Joining net={net} onLeave={leave} />;
     if (atHome || s.phase === 'welcome')
       return (
         <Welcome
-          canContinue={inProgress}
+          canContinue={inProgress || guest}
           onContinue={() => setAtHome(false)}
-          onNew={() => begin(startNew)}
+          onNew={newGame}
+          onJoin={() => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); })}
           onDemo={() => begin(startDemo)}
           onSound={testSound}
         />
@@ -122,7 +155,8 @@ export function App() {
     switch (s.phase) {
       case 'teams': return <Teams s={s} />;
       case 'players': return <Players s={s} />;
-      case 'words': return <Words s={s} />;
+      case 'lobby': return net ? <Lobby s={s} /> : <Teams s={s} />;
+      case 'words': return net ? <OnlineWords s={s} /> : <Words s={s} />;
       case 'summary': return <Summary s={s} />;
       case 'roundIntro': return <RoundIntro {...p} />;
       case 'ready': return <Ready {...p} />;
@@ -134,15 +168,18 @@ export function App() {
     }
   };
 
-  const screenKey = atHome ? 'home' : `${game}-${s.phase}-${s.round}-${s.writerOpen}`;
+  const screenKey = panel ?? (guest && (!net?.synced || net.problem) ? 'joining' : `${game}-${s.phase}-${s.round}-${s.writerOpen}`);
   const guardTap = useGhostTapGuard(screenKey);
   const round = ROUNDS[s.round]!;
   return (
     <ResetContext.Provider value={askReset}>
       <div className="frame" key={screenKey} onClickCapture={guardTap}>{screen()}</div>
+      {net && !panel && (net.status !== 'on' || net.silent) && (!guest || (net.synced && !net.problem)) && (
+        <p className="offline" role="status">{net.status === 'connecting' ? 'Conectando…' : net.status === 'on' ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : 'Sin conexión. Reconectando…'}</p>
+      )}
 
       {modal === 'menu' && !isSetup(s) && (
-        <Dialog title="Partida en pausa" onClose={close}>
+        <Dialog title={net ? `Partida ${net.code}` : 'Partida en pausa'} onClose={close}>
           <Button onClick={close}>SEGUIR JUGANDO</Button>
           <Button kind="pass" onClick={() => setModal('rules')}>Reglas de la ronda</Button>
           <Button
@@ -156,8 +193,8 @@ export function App() {
             Sonido: {muted ? 'apagado' : 'encendido'}
           </Button>
           <Button kind="pass" onClick={testSound}>Probar sonido</Button>
-          <Button kind="pass" onClick={askReset}>Empezar de cero</Button>
-          <Button kind="quiet" onClick={() => { setAtHome(true); close(); }}>Salir al inicio (se guarda)</Button>
+          <Button kind="pass" onClick={askReset}>{guest ? 'Salir de la partida' : 'Empezar de cero'}</Button>
+          {!guest && <Button kind="quiet" onClick={() => { setAtHome(true); close(); }}>Salir al inicio (se guarda)</Button>}
         </Dialog>
       )}
       {modal === 'rules' && (
@@ -166,11 +203,18 @@ export function App() {
           <Button onClick={close}>VOLVER</Button>
         </Dialog>
       )}
+      {modal === 'leave' && (
+        <Dialog title="¿Salir de la partida?" onClose={close}>
+          <p>Los demás seguirán sin ti.</p>
+          <Button onClick={leave}>SALIR</Button>
+          <Button kind="quiet" onClick={close}>Cancelar</Button>
+        </Dialog>
+      )}
       {modal === 'replace' && (
         <Dialog title="¿Empezar de cero?" onClose={close}>
-          <p>Se borran las palabras y los puntos de la partida actual.</p>
+          <p>{net ? 'Se cierra la partida para todos los móviles.' : 'Se borran las palabras y los puntos de la partida actual.'}</p>
           <Button onClick={pending}>BORRAR TODO</Button>
-          {checkPlayers(s.players, s.teams.length) === null && (
+          {!guest && checkPlayers(s.players, s.teams.length) === null && (
             <Button kind="pass" onClick={samePlayers}>Mismos jugadores, palabras nuevas</Button>
           )}
           <Button kind="quiet" onClick={close}>Cancelar</Button>

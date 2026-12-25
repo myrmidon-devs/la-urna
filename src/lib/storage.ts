@@ -43,12 +43,25 @@ export const saveDraft = (key: string, value: unknown): void => write(DRAFT + ke
 export function clearDrafts(prefix = ''): void {
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith(DRAFT + prefix))
+      // El nombre propio se recuerda de una partida a otra.
+      .filter((k) => k.startsWith(DRAFT + prefix) && k !== `${DRAFT}mi-nombre`)
       .forEach((k) => localStorage.removeItem(k));
   } catch {
     /* nada que borrar */
   }
 }
+
+/** Con qué partida en línea estaba conectado este móvil. */
+export interface SavedNet {
+  role: 'host' | 'client';
+  code: string;
+  me: string;
+  name: string;
+  acks?: Record<string, number>;
+}
+const NET = 'la-urna:conexion';
+export const loadNet = (): SavedNet | null => read<SavedNet>(NET);
+export const saveNet = (n: SavedNet | null): void => write(NET, n);
 
 export const loadMuted = (): boolean => read<boolean>(MUTED) === true;
 export const saveMuted = (m: boolean): void => write(MUTED, m);

@@ -1,5 +1,6 @@
 import { type MouseEvent, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadDraft, saveDraft } from './storage';
+import { gameNow } from './store';
 
 /** useState que sobrevive a una recarga, para formularios a medio rellenar. */
 export function useDraft<T>(key: string, initial: () => T, fix: (v: T) => T = (v) => v): [T, (v: T) => void] {
@@ -15,13 +16,13 @@ export function useDraft<T>(key: string, initial: () => T, fix: (v: T) => T = (v
 
 /** Milisegundos que faltan para `deadline`, refrescados unas diez veces por segundo. */
 export function useTimeLeft(deadline: number | null, onTick: (now: number) => void): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(gameNow);
   const tick = useRef(onTick);
   tick.current = onTick;
   useEffect(() => {
     if (deadline === null) return;
     const step = () => {
-      const t = Date.now();
+      const t = gameNow();
       setNow(t);
       tick.current(t);
     };

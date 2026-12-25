@@ -1,5 +1,6 @@
 import { type ButtonHTMLAttributes, createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
 import { unlockAudio } from '../lib/audio';
+import { isHost } from '../net/session';
 
 type Kind = 'primary' | 'hit' | 'pass' | 'quiet' | 'icon';
 
@@ -51,17 +52,19 @@ export const Title = ({ children }: { children: ReactNode }) => <h1 tabIndex={-1
 /** Abre el diálogo de empezar de cero desde cualquier pantalla. */
 export const ResetContext = createContext<() => void>(() => {});
 
-export function SetupTop({ step, onBack }: { step: number; onBack: () => void }) {
+export function SetupTop({ step, onBack }: { step: number; onBack?: () => void }) {
   const reset = useContext(ResetContext);
   return (
     <header className="setup-top">
-      <Button kind="icon" aria-label="Volver" onClick={onBack}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
-      </Button>
+      {onBack && (
+        <Button kind="icon" aria-label="Volver" onClick={onBack}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+        </Button>
+      )}
       <div className="steps" role="img" aria-label={`Paso ${step} de 4`}>
         {[1, 2, 3, 4].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}
       </div>
-      <Button kind="quiet" className="reset" onClick={reset}>Empezar de cero</Button>
+      <Button kind="quiet" className="reset" onClick={reset}>{isHost() ? 'Empezar de cero' : 'Salir'}</Button>
     </header>
   );
 }

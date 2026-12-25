@@ -32,7 +32,7 @@ from cryptography.x509.oid import NameOID
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKAGE, LABEL = 'com.laurna.juego', 'La Urna'
-VERSION_CODE, VERSION_NAME = 2, '1.1'
+VERSION_CODE, VERSION_NAME = 3, '1.2'
 MIN_SDK, TARGET_SDK = 24, 34
 ICON_PATH = 'res/mipmap-xxxhdpi-v4/ic_launcher.png'
 ICON_ID = 0x7F010000
@@ -66,7 +66,7 @@ CONFIG_CHANGES = 0x0010 | 0x0020 | 0x0080 | 0x0100 | 0x0200 | 0x0400 | 0x0800 | 
 
 MANIFEST = ('manifest', {'versionCode': (DEC, VERSION_CODE), 'versionName': (STR, VERSION_NAME), 'package': (STR, PACKAGE)}, [
     ('uses-sdk', {'minSdkVersion': (DEC, MIN_SDK), 'targetSdkVersion': (DEC, TARGET_SDK)}, []),
-    ('uses-permission', {'name': (STR, 'android.permission.INTERNET')}, []),  # solo tipografías
+    ('uses-permission', {'name': (STR, 'android.permission.INTERNET')}, []),  # tipografías y partida en línea
     ('uses-permission', {'name': (STR, 'android.permission.VIBRATE')}, []),
     ('application', {'theme': (REF, THEME_BLACK_NO_TITLE_BAR), 'label': (STR, LABEL), 'icon': (REF, ICON_ID)}, [
         ('activity', {'name': (STR, PACKAGE + '.MainActivity'), 'exported': (BOOL, True), 'configChanges': (HEX, CONFIG_CHANGES)}, [
