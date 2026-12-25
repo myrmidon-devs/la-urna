@@ -1,3 +1,4 @@
+import { MAX_PASSES } from '../engine/engine';
 import type { RoundInfo } from '../engine/rounds';
 
 export function Rules({ r }: { r: RoundInfo }) {
@@ -11,6 +12,7 @@ export function Rules({ r }: { r: RoundInfo }) {
         <h2>No vale</h2>
         <ul className="no">{r.no.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
+      <p>En cada turno podéis pasar <strong>{MAX_PASSES} veces</strong> como máximo.</p>
       <div className="example">
         <h2>Ejemplo: {r.example.word}</h2>
         <p>{r.example.good}{r.example.bad && <> vale. {r.example.bad} no.</>}</p>

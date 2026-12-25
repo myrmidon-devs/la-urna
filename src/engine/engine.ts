@@ -3,6 +3,8 @@ import type { Action, GameState, Player, TeamIndex, Turn, TurnEndReason, Word } 
 
 export const TURN_MS = 60_000;
 export const MAX_WORDS_PER_PLAYER = 5;
+/** Veces que se puede PASAR en cada turno, igual en las cuatro rondas. */
+export const MAX_PASSES = 2;
 export const TOTAL_ROUNDS = 4;
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 4;
@@ -98,7 +100,10 @@ export function leaders(s: GameState, round?: number): TeamIndex[] {
 export const wordsLeft = (s: GameState): number =>
   s.urn.length + s.aside.length + (s.current ? 1 : 0) + (s.turn?.annulled.length ?? 0);
 
-export const canPass = (s: GameState): boolean => s.urn.length + s.aside.length > 0;
+export const passesLeft = (s: GameState): number => Math.max(0, MAX_PASSES - (s.turn?.passes ?? 0));
+
+/** Hace falta que queden pases y otra palabra a la que pasar. */
+export const canPass = (s: GameState): boolean => passesLeft(s) > 0 && s.urn.length + s.aside.length > 0;
 
 export const isSetup = (s: GameState): boolean =>
   ['welcome', 'teams', 'players', 'words', 'summary'].includes(s.phase);

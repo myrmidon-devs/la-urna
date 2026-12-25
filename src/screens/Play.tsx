@@ -4,7 +4,7 @@ import { RoundArt } from '../components/RoundArt';
 import { Rules } from '../components/Rules';
 import { ScoreBar } from '../components/ScoreBar';
 import { Button, ResetContext, Screen, Title } from '../components/ui';
-import { canPass, playerName, turnPoints, TURN_MS, wordsLeft, wordText } from '../engine/engine';
+import { canPass, MAX_PASSES, passesLeft, playerName, turnPoints, TURN_MS, wordsLeft, wordText } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { sounds } from '../lib/audio';
@@ -107,10 +107,10 @@ const BITS = Array.from({ length: 16 }, (_, i) => {
 });
 
 /** Número que salta cada vez que cambia. */
-const Tally = ({ kind, n, label }: { kind: FxKind; n: number; label: string }) => (
-  <span className={`tally ${kind}`} role="img" aria-label={`${n} ${label}`}>
+const Tally = ({ kind, n, max, label }: { kind: FxKind; n: number; max?: number; label: string }) => (
+  <span className={`tally ${kind}`} role="img" aria-label={`${n}${max ? ` de ${max}` : ''} ${label}`}>
     <svg viewBox="0 0 24 24"><path d={kind === 'hit' ? 'm5 13 5 5 9-12' : 'M5 5l7 7-7 7M13 5l7 7-7 7'} /></svg>
-    <b key={n} className={n ? 'bump' : ''}>{n}</b>
+    <b key={n} className={n ? 'bump' : ''}>{n}{max && `/${max}`}</b>
   </span>
 );
 
@@ -177,7 +177,7 @@ export function Playing({ s, onMenu }: Props) {
             <p><strong>{s.teams[t.team]}</strong>{ROUNDS[s.round]!.name}</p>
             <div className="tallies">
               <Tally kind="hit" n={t.hits.length} label="acertadas" />
-              <Tally kind="pass" n={t.passes} label="pasadas" />
+              <Tally kind="pass" n={t.passes} max={MAX_PASSES} label="pasadas" />
             </div>
           </div>
           <Clock ms={ms} />
@@ -195,7 +195,10 @@ export function Playing({ s, onMenu }: Props) {
       </div>
       <footer>
         <div className="column dock">
-          <Button kind="pass" disabled={!canPass(s)} onClick={() => tap('PASS')}>{canPass(s) ? 'PASAR' : 'ÚLTIMA'}</Button>
+          <Button kind="pass" disabled={!canPass(s)} onClick={() => tap('PASS')}>
+            PASAR
+            <small>{passesLeft(s) === 0 ? 'No quedan pases' : canPass(s) ? `Te ${passesLeft(s) === 1 ? 'queda 1' : `quedan ${passesLeft(s)}`}` : 'Es la última'}</small>
+          </Button>
           <Button kind="hit" onClick={() => tap('HIT')}>ACERTADA</Button>
         </div>
       </footer>

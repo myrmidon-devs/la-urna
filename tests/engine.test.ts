@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, normalize, reduce, recommendedWords, restore, score, TAP_GUARD_MS, TURN_MS, wordsLeft,
+  canPass, checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, MAX_PASSES, normalize, reduce, passesLeft, recommendedWords, restore, score, TAP_GUARD_MS, TURN_MS, wordsLeft,
 } from '../src/engine/engine';
 import type { Action, GameState, Player } from '../src/engine/types';
 
@@ -70,6 +70,7 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
           go({ type: 'HIT', wordId: id, now });
         } else go({ type: 'PASS', wordId: id, now });
         if (late) assert.equal(s.phase, 'turnEnd');
+        assert.ok(s.turn!.passes <= MAX_PASSES);
       } else if (s.phase === 'turnEnd') {
         if (s.turn!.hits.length && rng() < 0.1) {
           const id = s.turn!.hits[0]!;
@@ -117,18 +118,30 @@ test('no se puede saltar un turno en marcha', () => {
   assert.equal(reduce(s, { type: 'ROUND_READY' }), s);
 });
 
-test('pasar con pocas palabras: vuelven a circular y la última no se puede pasar', () => {
+test('dos pases por turno como máximo, y se renuevan en el siguiente', () => {
+  let s = playing();
+  s = reduce(s, { type: 'PASS', wordId: s.current!, now: 1_000 });
+  s = reduce(s, { type: 'PASS', wordId: s.current!, now: 2_000 });
+  assert.equal(s.turn!.passes, MAX_PASSES);
+  assert.equal(canPass(s), false);
+  assert.equal(reduce(s, { type: 'PASS', wordId: s.current!, now: 3_000 }), s);
+  assert.equal(wordsLeft(s), 8);
+  s = reduce(s, { type: 'TICK', now: TURN_MS });
+  s = reduce(reduce(s, { type: 'NEXT' }), { type: 'START_TURN', now: 100_000 });
+  assert.equal(passesLeft(s), 2);
+  assert.equal(canPass(s), true);
+});
+
+test('con pocas palabras las pasadas vuelven a circular y la última no se puede pasar', () => {
   let s = playing();
   let now = 0;
-  const first = s.current;
-  for (let i = 0; i < 8; i++) s = reduce(s, { type: 'PASS', wordId: s.current!, now: (now += 500) });
-  assert.notEqual(s.current, null);
-  assert.equal(wordsLeft(s), 8);
-  assert.ok(first);
+  const passed = s.current!;
+  s = reduce(s, { type: 'PASS', wordId: passed, now: (now += 500) });
   for (let i = 0; i < 7; i++) s = reduce(s, { type: 'HIT', wordId: s.current!, now: (now += 500) });
-  assert.equal(wordsLeft(s), 1);
-  assert.equal(reduce(s, { type: 'PASS', wordId: s.current!, now: now + 500 }), s);
-  s = reduce(s, { type: 'HIT', wordId: s.current!, now: now + 500 });
+  assert.equal(s.current, passed);
+  assert.equal(passesLeft(s), 1);
+  assert.equal(reduce(s, { type: 'PASS', wordId: passed, now: now + 500 }), s);
+  s = reduce(s, { type: 'HIT', wordId: passed, now: now + 500 });
   assert.equal(s.turn!.endedBy, 'empty');
   assert.equal(reduce(s, { type: 'NEXT' }).phase, 'roundEnd');
 });

@@ -203,6 +203,7 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .play footer { background: var(--ink); }
 .dock { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); max-width: 820px; }
 .dock .btn { min-height: clamp(64px, 12vh, 92px); font-size: clamp(18px, 5.4vw, 26px); padding-inline: 8px; }
+.dock .pass small { display: block; margin-top: 4px; font-size: 14px; font-weight: 650; line-height: 1.1; }
 .play.hurry { animation: alert 1s infinite; }
 .clock.hurry .fill { stroke: #c2140a; }
 .clock.hurry b { color: #c2140a; animation: beat 1s infinite; }
