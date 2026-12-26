@@ -163,8 +163,8 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .scorebar { background: var(--ink); color: var(--paper); padding: max(10px, env(safe-area-inset-top, 0px)) var(--side) 8px; }
 .teams { display: flex; gap: 8px; align-items: stretch; max-width: 900px; margin: auto; }
 .pills { flex: 1; display: grid; gap: 6px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.team { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px; min-height: 48px; border-radius: 12px; border: 2px solid var(--team); }
-.team span { font-size: 15px; font-weight: 750; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.team { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px; min-height: 48px; border-radius: 12px; border: 2px solid var(--team); }
+.team span { font-size: clamp(13px, 3.6vw, 15px); hyphens: auto; -webkit-hyphens: auto; font-weight: 750; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
 .team b { flex: none; font: 400 26px/1 var(--display); }
 .pills[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pills[data-n="3"] .team { flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 5px 10px; min-height: 56px; }
@@ -14234,7 +14234,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.5.1"
+        "1.5.2"
       ] })
     ] });
   }
@@ -15380,7 +15380,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
         "Para ",
         players,
-        " jugadores recomendamos ",
+        " ",
+        players === 1 ? "jugador" : "jugadores",
+        " recomendamos ",
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
           advice,
           " ",
