@@ -137,6 +137,18 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .mode { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; text-align: left; border: 0; border-radius: 18px; padding: 20px 18px; background: var(--team); color: var(--ink); line-height: 1.35; }
 .mode svg { width: 64px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mode strong { display: block; font: 400 23px/1.15 var(--display); margin-bottom: 4px; }
+a.mode { text-decoration: none; }
+.lesson { display: grid; gap: 14px; justify-items: center; text-align: center; animation: enter .3s; }
+.lesson h1 { font-size: clamp(28px, 8vw, 42px); }
+.lesson > p { font-size: 18px; text-wrap: balance; }
+.lesson .clock { width: min(180px, 26vh); }
+.lesson .clock b { font-size: min(76px, 11vh); }
+.four { display: grid; gap: 8px; width: 100%; }
+.four li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; color: var(--ink); border-radius: 14px; padding: 7px 14px; line-height: 1.2; }
+.four .round-art { height: 44px; justify-self: center; }
+.four strong { display: block; font-weight: 850; font-size: 18px; }
+.c0 { background: #ffd23f; } .c1 { background: #ff9fbd; } .c2 { background: #86dcc0; } .c3 { background: #ffa04d; }
+@media (max-height: 670px) { .tutorial .body { padding-block: 6px; } .lesson { gap: 8px; } .lesson h1 { font-size: 24px; } .lesson > p { font-size: 16px; } .urn.small { height: 130px; } .four { gap: 5px; } .four li { padding-block: 3px; } .four .round-art { height: 34px; } }
 .enter { display: grid; gap: 16px; }
 .enter label { display: grid; gap: 8px; font-weight: 750; font-size: 18px; }
 .code-input { font: 400 38px/1 var(--display); letter-spacing: .14em; text-align: center; min-height: 76px; text-transform: uppercase; }
@@ -13104,7 +13116,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   var import_client = __toESM(require_client(), 1);
 
   // src/App.tsx
-  var import_react10 = __toESM(require_react(), 1);
+  var import_react11 = __toESM(require_react(), 1);
 
   // src/components/Developer.tsx
   var import_react4 = __toESM(require_react(), 1);
@@ -13772,6 +13784,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
 
   // src/net/transport.ts
   var canPlayOnline = () => !window.claude?.use;
+  var WEB = "https://myrmidongames.es/la-urna/";
   var ALPHABET = "ABCDEFGHJKMNPQRTUVWXYZ2346789";
   var CODE_LENGTH = 5;
   function newCode() {
@@ -14217,7 +14230,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   // src/components/Developer.tsx
   var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
   var TAPS = 5;
-  function Developer({ onFreshStart }) {
+  function Developer({ onFreshStart, onDemo }) {
     const [on2, setOn] = (0, import_react4.useState)(loadDev);
     const taps = (0, import_react4.useRef)(0);
     const toggle = (value) => {
@@ -14230,11 +14243,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { children: "Modo desarrollador" }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { kind: "pass", onClick: onFreshStart, children: "Iniciar como nuevo" }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Borra todo lo guardado en este móvil y abre el juego como la primera vez, con el vídeo." }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { kind: "pass", onClick: onDemo, children: "Partida de prueba" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "Seis jugadores con palabras ya puestas, para probar sin escribir nada." }),
         /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { kind: "quiet", onClick: () => toggle(false), children: "Ocultar el modo desarrollador" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.5.2"
+        "1.6"
       ] })
     ] });
   }
@@ -15618,22 +15633,23 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   // src/screens/Online.tsx
   var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
   function HowToPlay({ onOne, onMany, onBack }) {
+    const many = /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Cada uno con el suyo" }),
+        canPlayOnline() ? "Creas la partida y los demás entran con un código." : "Con un código. Se juega en la web: toca para abrirla."
+      ] })
+    ] });
     return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Screen, { top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Back, { onBack }), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: "¿Con cuántos móviles?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: "¿Cómo vais a jugar?" }),
       /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "mode t0", onClick: onOne, children: [
         /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M19 4h22a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5zM26 48h8" }) }),
         /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Con uno solo" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Con un solo móvil" }),
           "Os lo vais pasando. No hace falta conexión."
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "mode t1", onClick: onMany, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Cada uno con el suyo" }),
-          "Creas la partida y los demás entran con un código."
-        ] })
-      ] })
+      canPlayOnline() ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "mode t1", onClick: onMany, children: many }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("a", { className: "mode t1", href: WEB, target: "_blank", rel: "noopener", children: many })
     ] });
   }
   var Back = ({ onBack }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("header", { className: "setup-top", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: onBack, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }) });
@@ -15989,29 +16005,89 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     );
   }
 
-  // src/screens/Welcome.tsx
+  // src/screens/Tutorial.tsx
+  var import_react10 = __toESM(require_react(), 1);
   var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
-  function Welcome({ canContinue, onContinue, onNew, onJoin, onDemo, onSound }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("main", { className: "screen welcome", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "poster", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h1", { children: "LA URNA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: "Vuestras palabras, vuestros equipos y cuatro rondas cada vez más absurdas." }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Urn, {})
+  var SHORT = ["Descríbela hablando", "Una única palabra como pista", "Solo con gestos", "Solo con sonidos"];
+  var PAGES = [
+    {
+      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Urn, { className: "small" }),
+      title: "Meted palabras en la urna",
+      text: "Os repartís en equipos y cada uno escribe las suyas en secreto. Todas acaban en la misma urna."
+    },
+    {
+      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Clock, { ms: TURN_MS }),
+      title: "Un minuto por turno",
+      text: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+        "Una persona da pistas y su equipo adivina todas las que pueda. Cada acierto es ",
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: "un punto" }),
+        ". Si una se resiste, podéis pasar ",
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
+          MAX_PASSES,
+          " veces"
+        ] }),
+        "."
+      ] })
+    },
+    {
+      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("ul", { className: "four", children: ROUNDS.map((r, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("li", { className: `c${i}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RoundArt, { icon: r.icon }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: r.name }),
+          SHORT[i]
+        ] })
+      ] }, r.name)) }),
+      title: "Cuatro rondas, las mismas palabras",
+      text: "Cuando se vacía la urna, vuelven todas y cambia la forma de dar pistas. Acordaos de las que van saliendo."
+    }
+  ];
+  function Tutorial({ onClose, onPlay }) {
+    const [page, setPage] = (0, import_react10.useState)(0);
+    const guard = useGhostTapGuard(String(page), 350);
+    const { art, title, text: text2 } = PAGES[page];
+    const last = page === PAGES.length - 1;
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "frame", onClickCapture: guard, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+      Screen,
+      {
+        className: "tutorial",
+        top: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("header", { className: "setup-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: () => page ? setPage(page - 1) : onClose(), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "steps", role: "img", "aria-label": `Paso ${page + 1} de ${PAGES.length}`, children: PAGES.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("i", { className: i <= page ? "on" : "" }, p.title)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "quiet", className: "reset", onClick: onClose, children: "Cerrar" })
+        ] }),
+        footer: last ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: onPlay, children: "JUGAR" }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: () => setPage(page + 1), children: "SIGUIENTE" }),
+        children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "lesson", children: [
+          art,
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h1", { tabIndex: -1, children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: text2 })
+        ] }, page)
+      }
+    ) });
+  }
+
+  // src/screens/Welcome.tsx
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+  function Welcome({ canContinue, onContinue, onNew, onJoin, onHow, onSound }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("main", { className: "screen welcome", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "poster", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("h1", { children: "LA URNA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { children: "Vuestras palabras, vuestros equipos y cuatro rondas cada vez más absurdas." }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Urn, {})
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "column", children: [
-        canContinue && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: onContinue, children: "CONTINUAR PARTIDA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: canContinue ? "pass" : "primary", onClick: onNew, children: canContinue ? "EMPEZAR DE CERO" : "NUEVA PARTIDA" }),
-        onJoin && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "pass", onClick: onJoin, children: "UNIRME CON UN CÓDIGO" }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "links", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "quiet", onClick: onDemo, children: "Partida de ejemplo" }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "quiet", onClick: onSound, children: "Ajustes" })
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "column", children: [
+        canContinue && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: onContinue, children: "CONTINUAR PARTIDA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: canContinue ? "pass" : "primary", onClick: onNew, children: canContinue ? "EMPEZAR DE CERO" : "NUEVA PARTIDA" }),
+        onJoin && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "pass", onClick: onJoin, children: "UNIRME CON UN CÓDIGO" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "links", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: onHow, children: "Cómo se juega" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: onSound, children: "Ajustes" })
         ] })
       ] }) })
     ] });
   }
 
   // src/App.tsx
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
   var invited = () => {
     const code = cleanCode(location.hash.slice(1));
     return canPlayOnline() && code.length === CODE_LENGTH ? code : "";
@@ -16038,14 +16114,14 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const guest = net2?.role === "client";
     useWakeLock(net2 !== null);
     const inProgress = s.phase !== "welcome" && s.phase !== "final";
-    const [panel, setPanel] = (0, import_react10.useState)(() => invited() && !net2 ? "join" : inProgress || net2 ? "home" : null);
+    const [panel, setPanel] = (0, import_react11.useState)(() => invited() && !net2 ? "join" : inProgress || net2 ? "home" : null);
     const setAtHome = (on2) => setPanel(on2 ? "home" : null);
     const atHome = panel === "home";
-    const [game, setGame] = (0, import_react10.useState)(0);
-    const [intro, setIntro] = (0, import_react10.useState)(false);
-    const [modal, setModal] = (0, import_react10.useState)(null);
-    const [pending, setPending] = (0, import_react10.useState)(() => startNew);
-    (0, import_react10.useEffect)(() => {
+    const [game, setGame] = (0, import_react11.useState)(0);
+    const [intro, setIntro] = (0, import_react11.useState)(false);
+    const [modal, setModal] = (0, import_react11.useState)(null);
+    const [pending, setPending] = (0, import_react11.useState)(() => startNew);
+    (0, import_react11.useEffect)(() => {
       const pause = () => dispatch({ type: "PAUSE", now: gameNow() });
       const onHide = () => document.hidden && pause();
       document.addEventListener("visibilitychange", onHide);
@@ -16057,13 +16133,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     }, []);
     const inTurn = panel === null && s.phase === "playing";
     const quiet = intro || guest || panel === null && (s.phase === "paused" || inTurn && ROUNDS[s.round].icon === "sound");
-    (0, import_react10.useEffect)(() => {
+    (0, import_react11.useEffect)(() => {
       setMood(quiet ? null : inTurn ? "play" : "calm", inTurn ? s.deadline : null);
     }, [quiet, inTurn, s.deadline]);
-    const before = (0, import_react10.useRef)({ phase: s.phase, hits: 0, passes: 0 });
+    const before = (0, import_react11.useRef)({ phase: s.phase, hits: 0, passes: 0 });
     const hits = s.turn?.hits.length ?? 0;
     const passes = s.turn?.passes ?? 0;
-    (0, import_react10.useEffect)(() => {
+    (0, import_react11.useEffect)(() => {
       const b = before.current;
       before.current = { phase: s.phase, hits, passes };
       if (b.phase !== "playing") {
@@ -16112,7 +16188,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     };
     const newGame = () => begin(() => {
       startNew();
-      if (canPlayOnline()) setPanel("mode");
+      setPanel("mode");
     });
     const leave = () => {
       leaveGame();
@@ -16127,17 +16203,18 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       close();
     };
     const screen = () => {
+      if (panel === "how") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Tutorial, { onClose: () => setPanel("home"), onPlay: newGame });
       if (panel === "mode")
-        return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(HowToPlay, { onBack: () => {
+        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(HowToPlay, { onBack: () => {
           dispatch({ type: "BACK" });
           setPanel(null);
         }, onOne: () => setPanel(null), onMany: () => setPanel("host") });
-      if (panel === "host") return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Enter, { mode: "host", onBack: () => setPanel("mode"), onDone: () => setPanel(null) });
+      if (panel === "host") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Enter, { mode: "host", onBack: () => setPanel("mode"), onDone: () => setPanel(null) });
       if (panel === "join")
-        return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Enter, { mode: "join", code: invited(), onBack: () => setPanel("home"), onDone: () => setPanel(null) });
-      if (!atHome && net2 && guest && (!net2.synced || net2.problem)) return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Joining, { net: net2, onLeave: leave });
+        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Enter, { mode: "join", code: invited(), onBack: () => setPanel("home"), onDone: () => setPanel(null) });
+      if (!atHome && net2 && guest && (!net2.synced || net2.problem)) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Joining, { net: net2, onLeave: leave });
       if (atHome || s.phase === "welcome")
-        return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
           Welcome,
           {
             canContinue: inProgress || guest,
@@ -16148,79 +16225,79 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               dispatch({ type: "BACK" });
               setPanel("join");
             }) : void 0,
-            onDemo: () => begin(startDemo),
+            onHow: () => setPanel("how"),
             onSound: () => setModal("sound")
           }
         );
       const p = { s, onMenu: openMenu };
       switch (s.phase) {
         case "teams":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Teams, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Teams, { s });
         case "players":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Players, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Players, { s });
         case "lobby":
-          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Lobby, { s }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Teams, { s });
+          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Lobby, { s }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Teams, { s });
         case "words":
-          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(OnlineWords, { s }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Words, { s });
+          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(OnlineWords, { s }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Words, { s });
         case "summary":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Summary, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Summary, { s });
         case "roundIntro":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(RoundIntro, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RoundIntro, { ...p });
         case "ready":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Ready, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Ready, { ...p });
         case "playing":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Playing, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Playing, { ...p });
         case "paused":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Paused, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Paused, { ...p });
         case "turnEnd":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(TurnEnd, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(TurnEnd, { ...p });
         case "roundEnd":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(RoundEnd, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RoundEnd, { ...p });
         case "final":
-          return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Final, { s, onHome: () => setAtHome(true) });
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Final, { s, onHome: () => setAtHome(true) });
       }
     };
     const screenKey = panel ?? (guest && (!net2?.synced || net2.problem) ? "joining" : `${game}-${s.phase}-${s.round}-${s.writerOpen}`);
     const guardTap = useGhostTapGuard(screenKey);
     const round = ROUNDS[s.round];
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(ResetContext.Provider, { value: askReset, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(SettingsContext.Provider, { value: openSound, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "frame", onClickCapture: guardTap, children: screen() }, screenKey),
-      net2 && !panel && (net2.status !== "on" || net2.silent) && (!guest || net2.synced && !net2.problem) && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { className: "offline", role: "status", children: net2.status === "connecting" ? "Conectando…" : net2.status === "on" ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : "Sin conexión. Reconectando…" }),
-      modal === "menu" && !isSetup(s) && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Dialog, { title: net2 ? `Partida ${net2.code}` : "Partida en pausa", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: close, children: "SEGUIR JUGANDO" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(SoundSettings, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "pass", onClick: () => setModal("rules"), children: "Reglas de la ronda" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "pass", onClick: askReset, children: guest ? "Salir de la partida" : "Empezar de cero" }),
-        !guest && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(ResetContext.Provider, { value: askReset, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(SettingsContext.Provider, { value: openSound, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "frame", onClickCapture: guardTap, children: screen() }, screenKey),
+      net2 && !panel && (net2.status !== "on" || net2.silent) && (!guest || net2.synced && !net2.problem) && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "offline", role: "status", children: net2.status === "connecting" ? "Conectando…" : net2.status === "on" ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : "Sin conexión. Reconectando…" }),
+      modal === "menu" && !isSetup(s) && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: net2 ? `Partida ${net2.code}` : "Partida en pausa", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "SEGUIR JUGANDO" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SoundSettings, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: () => setModal("rules"), children: "Reglas de la ronda" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: askReset, children: guest ? "Salir de la partida" : "Empezar de cero" }),
+        !guest && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: () => {
           setAtHome(true);
           close();
         }, children: "Salir al inicio (se guarda)" })
       ] }),
-      modal === "sound" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Dialog, { title: "Ajustes", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(SoundSettings, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Developer, { onFreshStart: freshStart }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: close, children: "HECHO" })
+      modal === "sound" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "Ajustes", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SoundSettings, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Developer, { onFreshStart: freshStart, onDemo: () => begin(startDemo) }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "HECHO" })
       ] }),
-      modal === "rules" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Dialog, { title: `Ronda ${s.round + 1}: ${round.name}`, onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Rules, { r: round }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: close, children: "VOLVER" })
+      modal === "rules" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: `Ronda ${s.round + 1}: ${round.name}`, onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Rules, { r: round }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "VOLVER" })
       ] }),
-      modal === "leave" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Dialog, { title: "¿Salir de la partida?", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { children: "Los demás seguirán sin ti." }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: leave, children: "SALIR" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
+      modal === "leave" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "¿Salir de la partida?", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: "Los demás seguirán sin ti." }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: leave, children: "SALIR" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
       ] }),
-      modal === "replace" && /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(Dialog, { title: "¿Empezar de cero?", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { children: net2 ? "Se cierra la partida para todos los móviles." : "Se borran las palabras y los puntos de la partida actual." }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: pending, children: "BORRAR TODO" }),
-        !guest && checkPlayers(s.players, s.teams.length) === null && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "pass", onClick: samePlayers, children: "Mismos jugadores, palabras nuevas" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
+      modal === "replace" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "¿Empezar de cero?", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: net2 ? "Se cierra la partida para todos los móviles." : "Se borran las palabras y los puntos de la partida actual." }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: pending, children: "BORRAR TODO" }),
+        !guest && checkPlayers(s.players, s.teams.length) === null && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: samePlayers, children: "Mismos jugadores, palabras nuevas" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
       ] })
     ] }) });
   }
 
   // src/main.tsx
-  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
   var hot = window.claude?.hot;
   function start(data) {
     clearDrafts("palabras");
@@ -16228,7 +16305,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     boot(saved?.state.hostId && !canPlayOnline() ? null : saved);
     resume();
     void playIntro();
-    (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime15.jsx)(App, {}));
+    (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime16.jsx)(App, {}));
   }
   hot?.snapshot?.(() => getNet()?.role === "client" ? {} : { state: getState(), savedAt: Date.now() });
   setInterval(() => getState().phase === "playing" && getNet()?.role !== "client" && saveGame(getState()), 1e3);
