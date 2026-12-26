@@ -27,7 +27,7 @@ h1:focus-visible { outline: 0 !important; }
 .opening, .opening body { background: #fff; }
 .intro { position: fixed; inset: 0; z-index: 20; background: #fff; transition: opacity .4s; }
 .intro.out { opacity: 0; pointer-events: none; }
-.intro video, .intro img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.intro video, .intro canvas, .intro img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 /* Estructura */
 .frame { animation: enter .32s cubic-bezier(.2, .8, .3, 1); }
