@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Rules } from './components/Rules';
-import { Button, Dialog, ResetContext } from './components/ui';
+import { Button, Dialog, ResetContext, SettingsContext } from './components/ui';
 import { checkPlayers, isSetup, recommendedWords } from './engine/engine';
 import { ROUNDS } from './engine/rounds';
 import { SAMPLE_PLAYERS, SAMPLE_TEAMS } from './engine/samples';
 import type { Phase } from './engine/types';
-import { isMuted, setMuted, sounds } from './lib/audio';
+import { SoundSettings } from './components/SoundSettings';
+import { sounds } from './lib/audio';
+import { setMood } from './lib/music';
 import { useGhostTapGuard, useWakeLock } from './lib/hooks';
 import { clearDrafts } from './lib/storage';
 import { dispatch, gameNow, getState, useGame } from './lib/store';
@@ -17,7 +19,7 @@ import { Final, RoundEnd } from './screens/Results';
 import { Players, Summary, Teams, Words } from './screens/Setup';
 import { Welcome } from './screens/Welcome';
 
-type Modal = 'menu' | 'rules' | 'replace' | 'leave' | null;
+type Modal = 'menu' | 'rules' | 'replace' | 'leave' | 'sound' | null;
 /** Pantallas previas a la partida, que no dependen del motor. */
 type Panel = 'home' | 'mode' | 'host' | 'join' | null;
 
@@ -59,7 +61,6 @@ export function App() {
   const [game, setGame] = useState(0);
   const [modal, setModal] = useState<Modal>(null);
   const [pending, setPending] = useState<() => void>(() => startNew);
-  const [muted, setMutedState] = useState(isMuted);
 
   // Al salir de la app, bloquear el móvil o recargar, el turno se queda en pausa.
   useEffect(() => {
@@ -72,6 +73,14 @@ export function App() {
       window.removeEventListener('pagehide', pause);
     };
   }, []);
+
+  // Música: tranquila entre turnos y con más ritmo durante el juego. En la ronda de sonidos
+  // y en pausa se calla. En línea solo suena en un móvil, para que no se pisen.
+  const inTurn = panel === null && s.phase === 'playing';
+  const quiet = guest || (panel === null && (s.phase === 'paused' || (inTurn && ROUNDS[s.round]!.icon === 'sound')));
+  useEffect(() => {
+    setMood(quiet ? null : inTurn ? 'play' : 'calm', inTurn ? s.deadline : null);
+  }, [quiet, inTurn, s.deadline]);
 
   // Sonidos según lo que acaba de pasar en el juego.
   const before = useRef<{ phase: Phase; hits: number; passes: number }>({ phase: s.phase, hits: 0, passes: 0 });
@@ -90,12 +99,7 @@ export function App() {
     else if (passes > b.passes) sounds.pass();
   }, [s.phase, hits, passes, s.turn?.endedBy, s.turn?.streak]);
 
-  const testSound = () => {
-    setMuted(false);
-    setMutedState(false);
-    sounds.test();
-  };
-
+  const openSound = () => setModal('sound');
   const openMenu = () => {
     dispatch({ type: 'PAUSE', now: gameNow() });
     // Si el tiempo se agotó justo al abrirlo, manda la pantalla de resultados.
@@ -148,7 +152,7 @@ export function App() {
           onNew={newGame}
           onJoin={canPlayOnline() ? () => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); }) : undefined}
           onDemo={() => begin(startDemo)}
-          onSound={testSound}
+          onSound={() => setModal('sound')}
         />
       );
     const p = { s, onMenu: openMenu };
@@ -173,6 +177,7 @@ export function App() {
   const round = ROUNDS[s.round]!;
   return (
     <ResetContext.Provider value={askReset}>
+    <SettingsContext.Provider value={openSound}>
       <div className="frame" key={screenKey} onClickCapture={guardTap}>{screen()}</div>
       {net && !panel && (net.status !== 'on' || net.silent) && (!guest || (net.synced && !net.problem)) && (
         <p className="offline" role="status">{net.status === 'connecting' ? 'Conectando…' : net.status === 'on' ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : 'Sin conexión. Reconectando…'}</p>
@@ -181,20 +186,16 @@ export function App() {
       {modal === 'menu' && !isSetup(s) && (
         <Dialog title={net ? `Partida ${net.code}` : 'Partida en pausa'} onClose={close}>
           <Button onClick={close}>SEGUIR JUGANDO</Button>
+          <SoundSettings />
           <Button kind="pass" onClick={() => setModal('rules')}>Reglas de la ronda</Button>
-          <Button
-            kind="pass"
-            aria-pressed={!muted}
-            onClick={() => {
-              setMuted(!muted);
-              setMutedState(!muted);
-            }}
-          >
-            Sonido: {muted ? 'apagado' : 'encendido'}
-          </Button>
-          <Button kind="pass" onClick={testSound}>Probar sonido</Button>
           <Button kind="pass" onClick={askReset}>{guest ? 'Salir de la partida' : 'Empezar de cero'}</Button>
           {!guest && <Button kind="quiet" onClick={() => { setAtHome(true); close(); }}>Salir al inicio (se guarda)</Button>}
+        </Dialog>
+      )}
+      {modal === 'sound' && (
+        <Dialog title="Ajustes de sonido" onClose={close}>
+          <SoundSettings />
+          <Button onClick={close}>HECHO</Button>
         </Dialog>
       )}
       {modal === 'rules' && (
@@ -220,6 +221,7 @@ export function App() {
           <Button kind="quiet" onClick={close}>Cancelar</Button>
         </Dialog>
       )}
+    </SettingsContext.Provider>
     </ResetContext.Provider>
   );
 }

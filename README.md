@@ -55,6 +55,7 @@ Uno crea la partida y los demás entran con un código de 5 caracteres, como en 
 - **Pasar:** dos veces por turno como máximo. La palabra se aparta. Si la urna se agota, las pasadas vuelven a salir en el mismo turno; si no, vuelven al acabar. La última palabra no se puede pasar.
 - **Rondas:** acaban al acertar todas las palabras, aunque sobre tiempo. El orden de los equipos sigue alternándose de una ronda a otra.
 - **Sin trampas:** las palabras metidas en la urna no se pueden ver ni cambiar, y lo que se está escribiendo no se guarda hasta pulsar A LA URNA.
+- **Música:** se genera en `src/lib/music.ts`, sin archivos de audio. Se calla en la ronda de sonidos y, en línea, solo suena en el móvil que crea la partida.
 - **Recarga:** el turno en marcha vuelve en pausa, con el tiempo que quedaba y la palabra tapada.
 
 ## Cambios habituales

@@ -52,8 +52,11 @@ export const Title = ({ children }: { children: ReactNode }) => <h1 tabIndex={-1
 /** Abre el diálogo de empezar de cero desde cualquier pantalla. */
 export const ResetContext = createContext<() => void>(() => {});
 
+export const SettingsContext = createContext<() => void>(() => {});
+
 export function SetupTop({ step, onBack }: { step: number; onBack?: () => void }) {
   const reset = useContext(ResetContext);
+  const settings = useContext(SettingsContext);
   return (
     <header className="setup-top">
       {onBack && (
@@ -65,6 +68,9 @@ export function SetupTop({ step, onBack }: { step: number; onBack?: () => void }
         {[1, 2, 3, 4].map((i) => <i key={i} className={i <= step ? 'on' : ''} />)}
       </div>
       <Button kind="quiet" className="reset" onClick={reset}>{isHost() ? 'Empezar de cero' : 'Salir'}</Button>
+      <Button kind="icon" aria-label="Ajustes de sonido" onClick={settings}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9q2.5 3 0 6M18.8 6.5q4.6 5.5 0 11" /></svg>
+      </Button>
     </header>
   );
 }

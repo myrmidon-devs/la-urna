@@ -64,4 +64,7 @@ export const loadNet = (): SavedNet | null => read<SavedNet>(NET);
 export const saveNet = (n: SavedNet | null): void => write(NET, n);
 
 export const loadMuted = (): boolean => read<boolean>(MUTED) === true;
+const MUSIC = 'la-urna:musica';
+export const loadMusic = (): boolean => read<boolean>(MUSIC) !== false;
+export const saveMusic = (on: boolean): void => write(MUSIC, on);
 export const saveMuted = (m: boolean): void => write(MUTED, m);

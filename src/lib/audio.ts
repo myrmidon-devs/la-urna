@@ -1,4 +1,4 @@
-import { loadMuted, saveMuted } from './storage';
+import { loadMusic, loadMuted, saveMuted } from './storage';
 
 let ctx: AudioContext | null = null;
 let out: AudioNode | null = null;
@@ -6,12 +6,14 @@ let stale = false;
 let keeper: HTMLAudioElement | null = null;
 let muted = loadMuted();
 
+/** Salida de sonido, para la música. null hasta el primer toque. */
+export const audioOut = () => (ctx && out ? { ctx, out } : null);
+
 export const isMuted = (): boolean => muted;
 export function setMuted(m: boolean): void {
   muted = m;
   saveMuted(m);
-  if (m) keeper?.pause();
-  else unlockAudio();
+  unlockAudio();
 }
 
 // En iPhone el motor de sonido puede quedarse mudo tras bloquear el móvil o cambiar
@@ -58,7 +60,10 @@ function playThroughSilentMode(): void {
 
 /** Los móviles solo permiten sonido tras un toque: se llama desde los botones. */
 export function unlockAudio(): void {
-  if (muted) return;
+  if (muted && !loadMusic()) {
+    keeper?.pause(); // con todo apagado se deja libre el sonido del móvil
+    return;
+  }
   try {
     playThroughSilentMode();
     if (ctx && (stale || ctx.state === 'closed')) {
