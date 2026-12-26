@@ -274,6 +274,19 @@ a.mode { text-decoration: none; }
 @keyframes alert { 0%, 100% { background: var(--field); } 50% { background: var(--sun); } }
 @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.2); } }
 
+/* Cuando juega otro equipo: fondo del propio, ficha del que juega */
+.rival-card { background: var(--team); color: var(--ink); border: 4px solid var(--ink); border-radius: 22px; padding: 16px 18px; width: 100%; box-shadow: 0 7px 0 rgb(43 7 25 / .3); }
+.ready .rival-card:not(:has(.now)) { display: grid; gap: 8px; }
+.rival-card .now { text-align: left; }
+.rival-card .now .clock { width: min(112px, 17vh); }
+.rival-card .now .clock b { font-size: min(46px, 7vh); }
+.points.rival-card { display: flex; }
+.eyes { width: 132px; }
+.eyes ellipse { stroke: var(--ink); stroke-width: 5; }
+.pupils { animation: look 3.6s ease-in-out infinite; }
+@keyframes look { 0%, 30% { transform: translate(-13px, 2px); } 45%, 80% { transform: translate(13px, 2px); } 95%, 100% { transform: translate(-13px, 2px); } }
+.watching .lead { text-wrap: balance; }
+
 /* Resultados */
 /* Los números nunca se encogen: si no caben junto al texto, el texto baja de línea. */
 .points { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -14249,7 +14262,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.6"
+        "1.6.1"
       ] })
     ] });
   }
@@ -14976,6 +14989,21 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   var words = (n) => `${n} ${n === 1 ? "palabra" : "palabras"}`;
   var Waiting = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "waiting", role: "status", children });
   var hostName = (s) => playerName(s, s.hostId ?? "");
+  function useSide(s) {
+    const net2 = useNet();
+    const playing = s.turn.team;
+    const mine = net2 ? s.players.find((p) => p.id === net2.me)?.team ?? playing : playing;
+    return { rival: mine !== playing, tone: `t${mine}` };
+  }
+  var Eyes = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { className: "eyes", viewBox: "0 0 160 80", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "44", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "116", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { className: "pupils", fill: "#2b0719", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "44", cy: "42", r: "16" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "116", cy: "42", r: "16" })
+    ] })
+  ] });
+  var RivalCard = ({ team, children }) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: `rival-card t${team}`, children });
   function ChangeGiver({ s }) {
     const net2 = useNet();
     if (net2?.role !== "host") return null;
@@ -15034,12 +15062,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   function Ready({ s, onMenu }) {
     const net2 = useNet();
     const t = s.turn;
+    const { rival, tone: tone2 } = useSide(s);
     const mine = isGiver(s);
     const giver = playerName(s, t.playerId);
     return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
       Screen,
       {
-        tone: `t${t.team}`,
+        tone: tone2,
         className: "ready",
         top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
         footer: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
@@ -15061,13 +15090,25 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ChangeGiver, { s })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: "Le toca a" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: TURN_MS }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 && mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: "Tú das las pistas" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            "Da las pistas ",
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
-          ] }) }),
+          rival ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Eyes, {}),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(RivalCard, { team: t.team, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: "Le toca a" }),
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "lead", children: [
+                "Da las pistas ",
+                /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
+              ] })
+            ] })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 ? "Os toca" : "Le toca a" }),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: TURN_MS }),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 && mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: "Tú das las pistas" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+              "Da las pistas ",
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
+            ] }) })
+          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
             ROUNDS[s.round].name,
             ". ",
@@ -15081,37 +15122,48 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     );
   }
   function Watching({ s, onMenu }) {
-    const net2 = useNet();
     const t = s.turn;
+    const { rival, tone: tone2 } = useSide(s);
     const giver = playerName(s, t.playerId);
     const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: "TICK", now }));
     const seconds = Math.ceil(ms / 1e3);
-    const ours = s.players.find((p) => p.id === net2?.me)?.team === t.team;
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
-      Screen,
-      {
-        tone: `t${t.team}`,
-        className: `ready play ${seconds <= 10 ? "hurry" : ""}`,
-        top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, seconds, onMenu }),
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "lead", children: [
-            giver,
-            " da las pistas"
+    const top = /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, seconds, onMenu });
+    const round = ROUNDS[s.round].name;
+    const tallies = /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "tallies", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
+    ] });
+    if (rival)
+      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Screen, { tone: tone2, className: "ready watching", top, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Eyes, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "Estad atentos" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RivalCard, { team: t.team, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "now", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: s.teams[t.team] }),
+              giver,
+              " da las pistas"
+            ] }),
+            tallies
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: ours ? "¡Adivinad!" : `Turno de ${s.teams[t.team]}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "tallies", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
-            ROUNDS[s.round].name,
-            ". ",
-            ours ? "Decidlo en voz alta: marca los aciertos quien da las pistas." : "Vigilad que no hagan trampas."
-          ] })
-        ]
-      }
-    );
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: s.round + 1 < ROUNDS.length ? "Quedaos con las palabras: vuelven a salir en la próxima ronda." : "Última ronda: vigilad que no hagan trampas." }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "hint center", children: round })
+      ] });
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Screen, { tone: tone2, className: `ready play ${seconds <= 10 ? "hurry" : ""}`, top, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "lead", children: [
+        giver,
+        " da las pistas"
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "¡Adivinad!" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms }),
+      tallies,
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
+        round,
+        ". Decidlo en voz alta: marca los aciertos quien da las pistas."
+      ] })
+    ] });
   }
   var FX_MS = 800;
   var BITS = Array.from({ length: 16 }, (_, i) => {
@@ -15228,10 +15280,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const reset = (0, import_react7.useContext)(ResetContext);
     const giver = playerName(s, s.turn.playerId);
     const mine = isGiver(s);
+    const { tone: tone2 } = useSide(s);
     return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
       Screen,
       {
-        tone: `t${s.turn.team}`,
+        tone: tone2,
         className: "ready",
         top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
         footer: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
@@ -15257,13 +15310,14 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
   function TurnEnd({ s, onMenu }) {
     const t = s.turn;
+    const { rival, tone: tone2 } = useSide(s);
     const left = wordsLeft(s);
     const points = turnPoints(t);
     const mine = isGiver(s) || isHost();
     return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
       Screen,
       {
-        tone: `t${t.team}`,
+        tone: tone2,
         top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
         footer: mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { className: "dark", onClick: next2, children: left ? "SIGUIENTE TURNO" : "RESULTADOS DE LA RONDA" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Waiting, { children: [
           "Esperando a que ",
@@ -15272,7 +15326,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         ] }),
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: t.endedBy === "time" ? "¡Tiempo!" : "¡Urna vacía!" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "points", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `points ${rival ? `rival-card t${t.team}` : ""}`, children: [
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CountUp, { to: points }) }),
             /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("strong", { children: [
