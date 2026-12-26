@@ -40,7 +40,7 @@ Uno crea la partida y los demás entran con un código de 5 caracteres, como en 
 
 `assets/intro.mp4` sale cada vez que se abre el juego. Se incrusta sin recomprimir; para cambiarlo, sustituye ese archivo y `assets/intro-final.png` (el último fotograma, por si un móvil no puede reproducirlo). Con el ahorro de batería el iPhone bloquea los vídeos automáticos; entonces se pintan los mismos fotogramas en un lienzo.
 
-En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. «Iniciar como nuevo» borra lo guardado en ese móvil y repite la apertura completa.
+En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. «Iniciar como nuevo» borra lo guardado en ese móvil y repite la apertura completa. «Partida de prueba» crea una con jugadores y palabras de ejemplo.
 
 ## Organización
 

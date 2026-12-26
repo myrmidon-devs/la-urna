@@ -1,8 +1,11 @@
 /**
- * La vista previa dentro de Claude no deja abrir conexiones: ahí solo se ofrece jugar con
- * un móvil. La partida con código funciona en la web y en la APK.
+ * La vista previa dentro de Claude no deja abrir conexiones: para jugar cada uno con su
+ * móvil se manda a la web. La partida con código funciona allí y en la APK.
  */
 export const canPlayOnline = (): boolean => !(window as unknown as { claude?: { use?: unknown } }).claude?.use;
+
+/** Dirección pública del juego. */
+export const WEB = 'https://myrmidongames.es/la-urna/';
 
 /** Canal por el que se hablan los móviles. */
 export type Role = 'host' | 'client';

@@ -19,11 +19,12 @@ import { Enter, HowToPlay, Joining, Lobby, OnlineWords } from './screens/Online'
 import { Paused, Playing, Ready, RoundIntro, TurnEnd } from './screens/Play';
 import { Final, RoundEnd } from './screens/Results';
 import { Players, Summary, Teams, Words } from './screens/Setup';
+import { Tutorial } from './screens/Tutorial';
 import { Welcome } from './screens/Welcome';
 
 type Modal = 'menu' | 'rules' | 'replace' | 'leave' | 'sound' | null;
 /** Pantallas previas a la partida, que no dependen del motor. */
-type Panel = 'home' | 'mode' | 'host' | 'join' | null;
+type Panel = 'home' | 'how' | 'mode' | 'host' | 'join' | null;
 
 /** Enlace de invitación: la dirección acaba en #CÓDIGO. */
 const invited = (): string => {
@@ -139,7 +140,7 @@ export function App() {
     dispatch({ type: 'PAUSE', now: gameNow() });
     begin(startNew);
   };
-  const newGame = () => begin(() => { startNew(); if (canPlayOnline()) setPanel('mode'); });
+  const newGame = () => begin(() => { startNew(); setPanel('mode'); });
   const leave = () => {
     leaveGame();
     setGame((n) => n + 1);
@@ -154,6 +155,7 @@ export function App() {
   };
 
   const screen = () => {
+    if (panel === 'how') return <Tutorial onClose={() => setPanel('home')} onPlay={newGame} />;
     if (panel === 'mode')
       return <HowToPlay onBack={() => { dispatch({ type: 'BACK' }); setPanel(null); }} onOne={() => setPanel(null)} onMany={() => setPanel('host')} />;
     if (panel === 'host') return <Enter mode="host" onBack={() => setPanel('mode')} onDone={() => setPanel(null)} />;
@@ -167,7 +169,7 @@ export function App() {
           onContinue={() => setAtHome(false)}
           onNew={newGame}
           onJoin={canPlayOnline() ? () => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); }) : undefined}
-          onDemo={() => begin(startDemo)}
+          onHow={() => setPanel('how')}
           onSound={() => setModal('sound')}
         />
       );
@@ -211,7 +213,7 @@ export function App() {
       {modal === 'sound' && (
         <Dialog title="Ajustes" onClose={close}>
           <SoundSettings />
-          <Developer onFreshStart={freshStart} />
+          <Developer onFreshStart={freshStart} onDemo={() => begin(startDemo)} />
           <Button onClick={close}>HECHO</Button>
         </Dialog>
       )}

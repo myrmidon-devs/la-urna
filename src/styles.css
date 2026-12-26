@@ -126,6 +126,18 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .mode { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; text-align: left; border: 0; border-radius: 18px; padding: 20px 18px; background: var(--team); color: var(--ink); line-height: 1.35; }
 .mode svg { width: 64px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .mode strong { display: block; font: 400 23px/1.15 var(--display); margin-bottom: 4px; }
+a.mode { text-decoration: none; }
+.lesson { display: grid; gap: 14px; justify-items: center; text-align: center; animation: enter .3s; }
+.lesson h1 { font-size: clamp(28px, 8vw, 42px); }
+.lesson > p { font-size: 18px; text-wrap: balance; }
+.lesson .clock { width: min(180px, 26vh); }
+.lesson .clock b { font-size: min(76px, 11vh); }
+.four { display: grid; gap: 8px; width: 100%; }
+.four li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; color: var(--ink); border-radius: 14px; padding: 7px 14px; line-height: 1.2; }
+.four .round-art { height: 44px; justify-self: center; }
+.four strong { display: block; font-weight: 850; font-size: 18px; }
+.c0 { background: #ffd23f; } .c1 { background: #ff9fbd; } .c2 { background: #86dcc0; } .c3 { background: #ffa04d; }
+@media (max-height: 670px) { .tutorial .body { padding-block: 6px; } .lesson { gap: 8px; } .lesson h1 { font-size: 24px; } .lesson > p { font-size: 16px; } .urn.small { height: 130px; } .four { gap: 5px; } .four li { padding-block: 3px; } .four .round-art { height: 34px; } }
 .enter { display: grid; gap: 16px; }
 .enter label { display: grid; gap: 8px; font-weight: 750; font-size: 18px; }
 .code-input { font: 400 38px/1 var(--display); letter-spacing: .14em; text-align: center; min-height: 76px; text-transform: uppercase; }
