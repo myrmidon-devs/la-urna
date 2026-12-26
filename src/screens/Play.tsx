@@ -25,6 +25,30 @@ export const Waiting = ({ children }: { children: ReactNode }) => <p className="
 
 export const hostName = (s: GameState): string => playerName(s, s.hostId ?? '');
 
+/**
+ * Con un móvil para todos, la pantalla lleva el color de quien juega. Cada uno con el suyo,
+ * lleva siempre el de su equipo: si juega otro, su información va en una ficha aparte.
+ */
+function useSide(s: GameState): { rival: boolean; tone: string } {
+  const net = useNet();
+  const playing = s.turn!.team;
+  const mine = net ? (s.players.find((p) => p.id === net.me)?.team ?? playing) : playing;
+  return { rival: mine !== playing, tone: `t${mine}` };
+}
+
+const Eyes = () => (
+  <svg className="eyes" viewBox="0 0 160 80" aria-hidden="true">
+    <ellipse cx="44" cy="40" rx="36" ry="38" fill="#fffaf2" />
+    <ellipse cx="116" cy="40" rx="36" ry="38" fill="#fffaf2" />
+    <g className="pupils" fill="#2b0719"><circle cx="44" cy="42" r="16" /><circle cx="116" cy="42" r="16" /></g>
+  </svg>
+);
+
+/** Ficha con el color del equipo que juega, para los móviles de los demás equipos. */
+const RivalCard = ({ team, children }: { team: number; children: ReactNode }) => (
+  <div className={`rival-card t${team}`}>{children}</div>
+);
+
 /** Quien creó la partida puede pasar el turno si a alguien se le ha ido el móvil. */
 function ChangeGiver({ s }: { s: GameState }) {
   const net = useNet();
@@ -84,11 +108,12 @@ export function Clock({ ms }: { ms: number }) {
 export function Ready({ s, onMenu }: Props) {
   const net = useNet();
   const t = s.turn!;
+  const { rival, tone } = useSide(s);
   const mine = isGiver(s);
   const giver = playerName(s, t.playerId);
   return (
     <Screen
-      tone={`t${t.team}`}
+      tone={tone}
       className="ready"
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
@@ -110,10 +135,23 @@ export function Ready({ s, onMenu }: Props) {
         </>
       }
     >
-      <p className="lead">Le toca a</p>
-      <Title>{s.teams[t.team]}</Title>
-      <Clock ms={TURN_MS} />
-      <p className="lead">{net && mine ? <strong>Tú das las pistas</strong> : <>Da las pistas <strong>{giver}</strong></>}</p>
+      {rival ? (
+        <>
+          <Eyes />
+          <RivalCard team={t.team}>
+            <p className="lead">Le toca a</p>
+            <Title>{s.teams[t.team]}</Title>
+            <p className="lead">Da las pistas <strong>{giver}</strong></p>
+          </RivalCard>
+        </>
+      ) : (
+        <>
+          <p className="lead">{net ? 'Os toca' : 'Le toca a'}</p>
+          <Title>{s.teams[t.team]}</Title>
+          <Clock ms={TURN_MS} />
+          <p className="lead">{net && mine ? <strong>Tú das las pistas</strong> : <>Da las pistas <strong>{giver}</strong></>}</p>
+        </>
+      )}
       <p className="hint center">
         {ROUNDS[s.round]!.name}. {wordsLeft(s) === 1 ? 'Queda' : 'Quedan'} {words(wordsLeft(s))} en la urna.
       </p>
@@ -123,26 +161,48 @@ export function Ready({ s, onMenu }: Props) {
 
 /** Durante un turno, lo que ven los móviles que no tienen la palabra. */
 function Watching({ s, onMenu }: Props) {
-  const net = useNet();
   const t = s.turn!;
+  const { rival, tone } = useSide(s);
   const giver = playerName(s, t.playerId);
   const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: 'TICK', now }));
   const seconds = Math.ceil(ms / 1000);
-  const ours = s.players.find((p) => p.id === net?.me)?.team === t.team;
+  const top = <ScoreBar s={s} seconds={seconds} onMenu={onMenu} />;
+  const round = ROUNDS[s.round]!.name;
+  const tallies = (
+    <div className="tallies">
+      <Tally kind="hit" n={t.hits.length} label="acertadas" />
+      <Tally kind="pass" n={t.passes} max={MAX_PASSES} label="pasadas" />
+    </div>
+  );
+  if (rival)
+    return (
+      <Screen tone={tone} className="ready watching" top={top}>
+        <Eyes />
+        <Title>Estad atentos</Title>
+        <RivalCard team={t.team}>
+          <div className="now">
+            <div>
+              <p><strong>{s.teams[t.team]}</strong>{giver} da las pistas</p>
+              {tallies}
+            </div>
+            <Clock ms={ms} />
+          </div>
+        </RivalCard>
+        <p className="lead">
+          {s.round + 1 < ROUNDS.length
+            ? 'Quedaos con las palabras: vuelven a salir en la próxima ronda.'
+            : 'Última ronda: vigilad que no hagan trampas.'}
+        </p>
+        <p className="hint center">{round}</p>
+      </Screen>
+    );
   return (
-    <Screen
-      tone={`t${t.team}`}
-      className={`ready play ${seconds <= 10 ? 'hurry' : ''}`}
-      top={<ScoreBar s={s} seconds={seconds} onMenu={onMenu} />}
-    >
+    <Screen tone={tone} className={`ready play ${seconds <= 10 ? 'hurry' : ''}`} top={top}>
       <p className="lead">{giver} da las pistas</p>
-      <Title>{ours ? '¡Adivinad!' : `Turno de ${s.teams[t.team]}`}</Title>
+      <Title>¡Adivinad!</Title>
       <Clock ms={ms} />
-      <div className="tallies">
-        <Tally kind="hit" n={t.hits.length} label="acertadas" />
-        <Tally kind="pass" n={t.passes} max={MAX_PASSES} label="pasadas" />
-      </div>
-      <p className="hint center">{ROUNDS[s.round]!.name}. {ours ? 'Decidlo en voz alta: marca los aciertos quien da las pistas.' : 'Vigilad que no hagan trampas.'}</p>
+      {tallies}
+      <p className="hint center">{round}. Decidlo en voz alta: marca los aciertos quien da las pistas.</p>
     </Screen>
   );
 }
@@ -279,9 +339,10 @@ export function Paused({ s, onMenu }: Props) {
   const reset = useContext(ResetContext);
   const giver = playerName(s, s.turn!.playerId);
   const mine = isGiver(s);
+  const { tone } = useSide(s);
   return (
     <Screen
-      tone={`t${s.turn!.team}`}
+      tone={tone}
       className="ready"
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
@@ -306,12 +367,13 @@ export function Paused({ s, onMenu }: Props) {
 
 export function TurnEnd({ s, onMenu }: Props) {
   const t = s.turn!;
+  const { rival, tone } = useSide(s);
   const left = wordsLeft(s);
   const points = turnPoints(t);
   const mine = isGiver(s) || isHost();
   return (
     <Screen
-      tone={`t${t.team}`}
+      tone={tone}
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
         mine
@@ -320,7 +382,7 @@ export function TurnEnd({ s, onMenu }: Props) {
       }
     >
       <Title>{t.endedBy === 'time' ? '¡Tiempo!' : '¡Urna vacía!'}</Title>
-      <div className="points">
+      <div className={`points ${rival ? `rival-card t${t.team}` : ''}`}>
         <b><CountUp to={points} /></b>
         <p>
           <strong>{points === 1 ? 'punto' : 'puntos'} para {s.teams[t.team]}</strong>

@@ -263,6 +263,19 @@ a.mode { text-decoration: none; }
 @keyframes alert { 0%, 100% { background: var(--field); } 50% { background: var(--sun); } }
 @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.2); } }
 
+/* Cuando juega otro equipo: fondo del propio, ficha del que juega */
+.rival-card { background: var(--team); color: var(--ink); border: 4px solid var(--ink); border-radius: 22px; padding: 16px 18px; width: 100%; box-shadow: 0 7px 0 rgb(43 7 25 / .3); }
+.ready .rival-card:not(:has(.now)) { display: grid; gap: 8px; }
+.rival-card .now { text-align: left; }
+.rival-card .now .clock { width: min(112px, 17vh); }
+.rival-card .now .clock b { font-size: min(46px, 7vh); }
+.points.rival-card { display: flex; }
+.eyes { width: 132px; }
+.eyes ellipse { stroke: var(--ink); stroke-width: 5; }
+.pupils { animation: look 3.6s ease-in-out infinite; }
+@keyframes look { 0%, 30% { transform: translate(-13px, 2px); } 45%, 80% { transform: translate(13px, 2px); } 95%, 100% { transform: translate(-13px, 2px); } }
+.watching .lead { text-wrap: balance; }
+
 /* Resultados */
 /* Los números nunca se encogen: si no caben junto al texto, el texto baja de línea. */
 .points { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
