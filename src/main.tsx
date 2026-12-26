@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { playIntro } from './lib/intro';
 import { clearDrafts, isSaved, loadGame, saveGame } from './lib/storage';
 import { getNet, resume } from './net/session';
 import { canPlayOnline } from './net/transport';
@@ -19,6 +20,7 @@ function start(data?: unknown): void {
   // Una partida en línea no puede seguir donde no hay conexión.
   boot(saved?.state.hostId && !canPlayOnline() ? null : saved);
   resume();
+  void playIntro();
   createRoot(document.getElementById('root')!).render(<App />);
 }
 

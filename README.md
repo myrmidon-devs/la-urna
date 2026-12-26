@@ -36,6 +36,12 @@ Uno crea la partida y los demás entran con un código de 5 caracteres, como en 
 - Los mensajes pasan por un servidor MQTT público y gratuito (`src/net/mqtt.ts`), cifrados con una clave que sale del código. No necesita cuentas ni servidor propio, pero tampoco hay garantía de servicio: para un uso serio, pon ahí la dirección de uno vuestro.
 - El código sirve también como enlace: `https://vuestra-web/#CODIGO`.
 
+## Vídeo de apertura y modo desarrollador
+
+`assets/intro.mp4` sale cada vez que se abre el juego. Se incrusta sin recomprimir; para cambiarlo, sustituye ese archivo y `assets/intro-final.png` (el último fotograma, para móviles en ahorro de batería).
+
+En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. «Iniciar como nuevo» borra lo guardado en ese móvil y repite la apertura completa.
+
 ## Organización
 
 | Carpeta | Contenido |

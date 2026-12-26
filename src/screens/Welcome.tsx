@@ -26,7 +26,7 @@ export function Welcome({ canContinue, onContinue, onNew, onJoin, onDemo, onSoun
           {onJoin && <Button kind="pass" onClick={onJoin}>UNIRME CON UN CÓDIGO</Button>}
           <div className="links">
             <Button kind="quiet" onClick={onDemo}>Partida de ejemplo</Button>
-            <Button kind="quiet" onClick={onSound}>Ajustes de sonido</Button>
+            <Button kind="quiet" onClick={onSound}>Ajustes</Button>
           </div>
         </div>
       </footer>
