@@ -4,7 +4,7 @@ import { RoundArt } from '../components/RoundArt';
 import { Rules } from '../components/Rules';
 import { ScoreBar } from '../components/ScoreBar';
 import { Button, ResetContext, Screen, Title } from '../components/ui';
-import { canPass, MAX_PASSES, passesLeft, playerName, turnPoints, TURN_MS, wordsLeft, wordText } from '../engine/engine';
+import { canPass, MAX_PASSES, passesLeft, playerName, turnPoints, turnMs, wordsLeft, wordText } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { sounds } from '../lib/audio';
@@ -91,14 +91,14 @@ export function RoundIntro({ s, onMenu }: Props) {
   );
 }
 
-export function Clock({ ms }: { ms: number }) {
+export function Clock({ ms, total }: { ms: number; total: number }) {
   const seconds = Math.ceil(ms / 1000);
   const length = 2 * Math.PI * 52;
   return (
     <div className={`clock ${ms > 0 && seconds <= 10 ? 'hurry' : ''}`} role="timer" aria-label={`${seconds} segundos`}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="52" className="track" />
-        <circle cx="60" cy="60" r="52" className="fill" strokeDasharray={length} strokeDashoffset={length * (1 - ms / TURN_MS)} />
+        <circle cx="60" cy="60" r="52" className="fill" strokeDasharray={length} strokeDashoffset={length * (1 - ms / total)} />
       </svg>
       <b>{seconds}</b>
     </div>
@@ -148,7 +148,7 @@ export function Ready({ s, onMenu }: Props) {
         <>
           <p className="lead">{net ? 'Os toca' : 'Le toca a'}</p>
           <Title>{s.teams[t.team]}</Title>
-          <Clock ms={TURN_MS} />
+          <Clock ms={turnMs(s.round)} total={turnMs(s.round)} />
           <p className="lead">{net && mine ? <strong>Tú das las pistas</strong> : <>Da las pistas <strong>{giver}</strong></>}</p>
         </>
       )}
@@ -185,7 +185,7 @@ function Watching({ s, onMenu }: Props) {
               <p><strong>{s.teams[t.team]}</strong>{giver} da las pistas</p>
               {tallies}
             </div>
-            <Clock ms={ms} />
+            <Clock ms={ms} total={turnMs(s.round)} />
           </div>
         </RivalCard>
         <p className="lead">
@@ -200,7 +200,7 @@ function Watching({ s, onMenu }: Props) {
     <Screen tone={tone} className={`ready play ${seconds <= 10 ? 'hurry' : ''}`} top={top}>
       <p className="lead">{giver} da las pistas</p>
       <Title>¡Adivinad!</Title>
-      <Clock ms={ms} />
+      <Clock ms={ms} total={turnMs(s.round)} />
       {tallies}
       <p className="hint center">{round}. Decidlo en voz alta: marca los aciertos quien da las pistas.</p>
     </Screen>
@@ -307,7 +307,7 @@ function Giving({ s, onMenu }: Props) {
               <Tally kind="pass" n={t.passes} max={MAX_PASSES} label="pasadas" />
             </div>
           </div>
-          <Clock ms={ms} />
+          <Clock ms={ms} total={turnMs(s.round)} />
         </div>
         <div className="slot" ref={slot}>
           <WordSlip key={`${id}-${t.passes}-${t.hits.length}`} text={wordText(s, id)} />
@@ -359,7 +359,7 @@ export function Paused({ s, onMenu }: Props) {
     >
       <p className="lead">{s.teams[s.turn!.team]}</p>
       <Title>Turno en pausa</Title>
-      <Clock ms={s.remaining} />
+      <Clock ms={s.remaining} total={turnMs(s.round)} />
       {mine && <p className="hint center">La palabra está tapada.{!net && ` Que ${giver} coja el móvil antes de seguir.`}</p>}
     </Screen>
   );

@@ -57,7 +57,7 @@ En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. 
 ## Reglas que fija el motor
 
 - **Puntos:** no se guardan aparte, se calculan a partir de los turnos jugados.
-- **Tiempo:** se compara con la hora de fin del turno. Un toque en el segundo 60 o después no puntúa.
+- **Tiempo:** se compara con la hora de fin del turno. Un turno dura 30 segundos (20 en la ronda de sonidos) y un toque a partir del cero no puntúa.
 - **Pasar:** dos veces por turno como máximo. La palabra se aparta. Si la urna se agota, las pasadas vuelven a salir en el mismo turno; si no, vuelven al acabar. La última palabra no se puede pasar.
 - **Rondas:** acaban al acertar todas las palabras, aunque sobre tiempo. El orden de los equipos sigue alternándose de una ronda a otra.
 - **Sin trampas:** las palabras metidas en la urna no se pueden ver ni cambiar, y lo que se está escribiendo no se guarda hasta pulsar A LA URNA.
@@ -66,7 +66,8 @@ En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. 
 
 ## Cambios habituales
 
-- Duración del turno, pases por turno, palabras recomendadas y número de equipos y jugadores: constantes al principio de `src/engine/engine.ts`.
+- Duración del turno en cada ronda: `seconds`, en `src/engine/rounds.ts`.
+- Pases por turno, palabras recomendadas y número de equipos y jugadores: constantes al principio de `src/engine/engine.ts`.
 - Palabras de ejemplo: `src/engine/samples.ts`.
 - Textos de las rondas: `src/engine/rounds.ts`.
 - Colores: variables al principio de `src/styles.css`.

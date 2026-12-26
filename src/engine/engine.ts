@@ -1,7 +1,9 @@
+import { ROUNDS } from './rounds';
 import { SAMPLE_WORDS } from './samples';
 import type { Action, GameState, Player, TeamIndex, Turn, TurnEndReason, Word } from './types';
 
-export const TURN_MS = 60_000;
+/** Duración de un turno en cada ronda (0 a 3). */
+export const turnMs = (round: number): number => ROUNDS[round]!.seconds * 1000;
 export const MAX_WORDS_PER_PLAYER = 5;
 /** Veces que se puede PASAR en cada turno, igual en las cuatro rondas. */
 export const MAX_PASSES = 2;
@@ -32,7 +34,7 @@ export const initialState = (): GameState => ({
   turn: null,
   history: [],
   deadline: null,
-  remaining: TURN_MS,
+  remaining: turnMs(0),
   lastTap: 0,
 });
 
@@ -166,7 +168,7 @@ function startRound(s: GameState, round: number, rng: Rng): GameState {
     current: null,
     turn: null,
     deadline: null,
-    remaining: TURN_MS,
+    remaining: turnMs(round),
   };
 }
 
@@ -181,7 +183,7 @@ function prepareTurn(s: GameState): GameState {
     current: null,
     aside: [],
     deadline: null,
-    remaining: TURN_MS,
+    remaining: turnMs(s.round),
     turn: {
       round: s.round,
       number: s.history.filter((t) => t.round === s.round).length + 1,
@@ -344,7 +346,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
 
     case 'START_TURN':
       if (s.phase !== 'ready') return s;
-      return { ...draw(s, rng), phase: 'playing', deadline: a.now + TURN_MS, lastTap: a.now };
+      return { ...draw(s, rng), phase: 'playing', deadline: a.now + turnMs(s.round), lastTap: a.now };
 
     case 'HIT': {
       if (s.phase === 'playing' && a.now >= s.deadline!) return endTurn(s, 'time', rng);
@@ -382,7 +384,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
       if (s.phase !== 'playing') return s;
       const remaining = s.deadline! - a.now;
       if (remaining <= 0) return endTurn(s, 'time', rng);
-      return { ...s, phase: 'paused', deadline: null, remaining: Math.min(remaining, TURN_MS) };
+      return { ...s, phase: 'paused', deadline: null, remaining: Math.min(remaining, turnMs(s.round)) };
     }
 
     case 'RESUME':
@@ -489,7 +491,8 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
  * con el tiempo que quedaba al guardarse, para no perder segundos ni enseñar la palabra.
  */
 export function restore(saved: GameState, savedAt: number, rng: Rng = Math.random): GameState {
-  const s = { ...saved, writerOpen: false, lastTap: 0 };
+  // Una partida guardada cuando los turnos eran más largos se adapta a la duración actual.
+  const s = { ...saved, writerOpen: false, lastTap: 0, remaining: Math.min(saved.remaining, turnMs(saved.round)) };
   return s.phase === 'playing' ? reduce(s, { type: 'PAUSE', now: savedAt }, rng) : s;
 }
 

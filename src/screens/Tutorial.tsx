@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { RoundArt } from '../components/RoundArt';
 import { Button, Screen } from '../components/ui';
 import { Urn } from '../components/Urn';
-import { MAX_PASSES, TURN_MS } from '../engine/engine';
+import { MAX_PASSES, turnMs } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
 import { useGhostTapGuard } from '../lib/hooks';
 import { Clock } from './Play';
@@ -16,12 +16,12 @@ const PAGES: { art: ReactNode; title: string; text: ReactNode }[] = [
     text: 'Os repartís en equipos y cada uno escribe las suyas en secreto. Todas acaban en la misma urna.',
   },
   {
-    art: <Clock ms={TURN_MS} />,
-    title: 'Un minuto por turno',
+    art: <Clock ms={turnMs(0)} total={turnMs(0)} />,
+    title: `${ROUNDS[0]!.seconds} segundos por turno`,
     text: (
       <>
         Una persona da pistas y su equipo adivina todas las que pueda. Cada acierto es <strong>un punto</strong>. Si una se
-        resiste, podéis pasar <strong>{MAX_PASSES} veces</strong>.
+        resiste, podéis pasar <strong>{MAX_PASSES} veces</strong>. En la última ronda, los turnos son de <strong>{ROUNDS[3]!.seconds} segundos</strong>.
       </>
     ),
   },

@@ -5,7 +5,7 @@ export function Rules({ r }: { r: RoundInfo }) {
   return (
     <div className="rules">
       <div>
-        <h2>Vale</h2>
+        <h2>Vale, en turnos de {r.seconds} segundos</h2>
         <ul className="yes">
           {r.yes.map((x) => <li key={x}>{x}</li>)}
           <li>Pasar, como mucho, <strong>{MAX_PASSES} veces por turno</strong></li>

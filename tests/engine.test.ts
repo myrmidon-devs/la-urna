@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  canPass, checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, MAX_PASSES, normalize, reduce, passesLeft, recommendedWords, restore, score, TAP_GUARD_MS, TURN_MS, wordsLeft,
+  canPass, checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, MAX_PASSES, normalize, reduce, passesLeft, recommendedWords, restore, score, TAP_GUARD_MS, turnMs, wordsLeft,
 } from '../src/engine/engine';
 import type { Action, GameState, Player } from '../src/engine/types';
+
+const TURN_MS = turnMs(0);
 
 function rngFrom(seed: number) {
   return () => {
@@ -57,6 +59,7 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
         assert.equal(s.turn!.team, expectedTeam);
         assert.equal(s.players.find((p) => p.id === s.turn!.playerId)!.team, expectedTeam);
         go({ type: 'START_TURN', now });
+        assert.equal(s.deadline! - now, s.round === 3 ? 20_000 : 30_000);
       } else if (s.phase === 'playing') {
         now += 400 + Math.floor(rng() * 14_000);
         const id = s.current!;
@@ -95,7 +98,7 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
   }
 });
 
-test('no se puntúa a partir del segundo 60', () => {
+test('no se puntúa cuando se acaba el tiempo', () => {
   const s = playing();
   assert.equal(score(reduce(s, { type: 'HIT', wordId: s.current!, now: TURN_MS - 1 }), 0), 1);
   const late = reduce(s, { type: 'HIT', wordId: s.current!, now: TURN_MS });
@@ -149,11 +152,12 @@ test('con pocas palabras las pasadas vuelven a circular y la última no se puede
 test('pausa y recarga conservan el tiempo restante', () => {
   const s = playing();
   const paused = reduce(s, { type: 'PAUSE', now: 20_000 });
-  assert.equal(paused.remaining, 40_000);
-  assert.equal(reduce(paused, { type: 'RESUME', now: 900_000 }).deadline, 940_000);
+  assert.equal(paused.remaining, TURN_MS - 20_000);
+  assert.equal(reduce(paused, { type: 'RESUME', now: 900_000 }).deadline, 900_000 + TURN_MS - 20_000);
   const back = restore(JSON.parse(JSON.stringify(s)), 25_000);
   assert.equal(back.phase, 'paused');
-  assert.equal(back.remaining, 35_000);
+  assert.equal(back.remaining, TURN_MS - 25_000);
+  assert.equal(restore({ ...paused, remaining: 55_000 }, 0).remaining, TURN_MS);
   assert.equal(back.current, s.current);
 });
 
