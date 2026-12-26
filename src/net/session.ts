@@ -327,8 +327,8 @@ export function leaveGame(): void {
       : { closed: true };
     void cipher.seal(JSON.stringify(bye)).then((x) => {
       // Nadie va a confirmar una despedida: se repite por si se pierde.
-      [0, 300, 700].forEach((ms) => setTimeout(() => l.send(x), ms));
-      setTimeout(() => l.close(), 1000);
+      [0, 200, 500, 900, 1400, 2000].forEach((ms) => setTimeout(() => l.send(x), ms));
+      setTimeout(() => l.close(), 2300);
     });
     link = null;
   }
