@@ -8,7 +8,7 @@ import { canPass, MAX_PASSES, passesLeft, playerName, turnPoints, TURN_MS, words
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { sounds } from '../lib/audio';
-import { useFitText, useTimeLeft, useWakeLock } from '../lib/hooks';
+import { useFitScreen, useFitText, useTimeLeft, useWakeLock } from '../lib/hooks';
 import { dispatch, gameNow, getState } from '../lib/store';
 import { AWAY_MS, isGiver, isHost, useNet } from '../net/session';
 
@@ -41,9 +41,12 @@ function ChangeGiver({ s }: { s: GameState }) {
 
 export function RoundIntro({ s, onMenu }: Props) {
   const r = ROUNDS[s.round]!;
+  const block = useRef<HTMLDivElement>(null);
+  useFitScreen(block);
   return (
     <Screen
       tone={`r${s.round}`}
+      className="round-intro"
       top={<ScoreBar s={s} onMenu={onMenu} />}
       footer={
         isHost()
@@ -51,13 +54,15 @@ export function RoundIntro({ s, onMenu }: Props) {
           : <Waiting>{hostName(s)} empieza la ronda cuando estéis listos.</Waiting>
       }
     >
-      <div className="round-head">
-        <RoundArt icon={r.icon} />
-        <Title>{r.name}</Title>
+      <div ref={block} className="round-block">
+        <div className="round-head">
+          <Title>{r.name}</Title>
+          <RoundArt icon={r.icon} />
+        </div>
         <p className="goal">{r.goal}</p>
+        <Rules r={r} />
+        {s.round > 0 && <p className="hint">Han vuelto las {words(s.words.length)} de siempre, mezcladas de nuevo.</p>}
       </div>
-      <Rules r={r} />
-      {s.round > 0 && <p className="hint">Han vuelto las {words(s.words.length)} de siempre, mezcladas de nuevo.</p>}
     </Screen>
   );
 }

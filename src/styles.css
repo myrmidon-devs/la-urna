@@ -166,14 +166,20 @@ input::placeholder { color: rgb(43 7 25 / .5); font-weight: 500; }
 .scorebar :focus-visible { outline-color: var(--sun) !important; }
 
 /* Explicación de ronda */
-.round-head { display: grid; gap: 10px; }
-.round-art { height: 120px; justify-self: start; }
-.rules { display: grid; gap: 16px; }
-.rules ul { display: grid; gap: 6px; margin-top: 6px; }
-.rules li { padding-left: 30px; position: relative; }
-.rules li::before { position: absolute; left: 2px; font-weight: 900; }
+/* En em: useFitScreen ajusta la letra del bloque para que quepa todo sin deslizar. */
+.round-intro .body { padding-block: 12px; }
+.round-block { display: grid; gap: .75em; font-size: 17px; line-height: 1.35; }
+.round-head { display: flex; align-items: center; justify-content: space-between; gap: .8em; }
+.round-head h1 { font-size: 1.85em; overflow-wrap: normal; flex: 1; }
+.round-block .goal { font-size: 1.12em; line-height: 1.35; }
+.round-art { height: 4.2em; flex: none; }
+.rules { display: grid; gap: .75em; }
+.rules h2 { font-size: 1.12em; }
+.rules ul { display: grid; gap: .25em; margin-top: .25em; }
+.rules li { padding-left: 1.75em; position: relative; }
+.rules li::before { position: absolute; left: .1em; font-weight: 900; }
 .yes li::before { content: "✓"; } .no li::before { content: "✕"; }
-.example { background: var(--paper); color: var(--ink); padding: 14px 16px; border-radius: 6px; }
+.example { background: var(--paper); color: var(--ink); padding: .75em 1em; border-radius: 6px; }
 
 /* Turno */
 .ready .column { justify-items: center; text-align: center; }
@@ -298,8 +304,15 @@ dialog::backdrop { background: rgb(20 2 11 / .78); }
 dialog h2 { font: 400 26px/1.15 var(--display); }
 dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
 
+@media (max-height: 600px) {
+  .round-intro .hint { display: none; }
+  .round-intro .body { padding-block: 8px 4px; }
+  .round-intro footer { padding-block: 8px 12px; }
+}
 /* Móvil en horizontal */
 @media (max-height: 520px) and (orientation: landscape) {
+  .round-intro .column { max-width: none; }
+  .round-block .rules { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .stage { flex-direction: row; max-width: none; }
   .now { flex-direction: column; justify-content: center; width: 30%; text-align: center; }
   .tallies { justify-content: center; margin-top: 4px; } .tally { padding-block: 1px; }

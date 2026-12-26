@@ -6,13 +6,15 @@ export function Rules({ r }: { r: RoundInfo }) {
     <div className="rules">
       <div>
         <h2>Vale</h2>
-        <ul className="yes">{r.yes.map((x) => <li key={x}>{x}</li>)}</ul>
+        <ul className="yes">
+          {r.yes.map((x) => <li key={x}>{x}</li>)}
+          <li>Pasar, como mucho, <strong>{MAX_PASSES} veces por turno</strong></li>
+        </ul>
       </div>
       <div>
         <h2>No vale</h2>
         <ul className="no">{r.no.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
-      <p>En cada turno podéis pasar <strong>{MAX_PASSES} veces</strong> como máximo.</p>
       <div className="example">
         <h2>Ejemplo: {r.example.word}</h2>
         <p>{r.example.good}{r.example.bad && <> vale. {r.example.bad} no.</>}</p>

@@ -15,8 +15,8 @@ export const ROUNDS: readonly RoundInfo[] = [
     icon: 'talk',
     goal: 'Describe la palabra hasta que tu equipo la adivine.',
     yes: [
-      'Hablar libremente, con todas las palabras que quieras',
-      'Explicar su significado, utilidad, características o contexto',
+      'Hablar todo lo que quieras',
+      'Explicar qué es, para qué sirve o cuándo se usa',
     ],
     no: ['Decir la palabra ni partes evidentes de ella', 'Deletrear'],
     example: { word: 'Elefante', good: '«Es un animal enorme, tiene trompa y grandes orejas»' },

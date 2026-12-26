@@ -94,6 +94,31 @@ export function useCountUp(target: number, ms = 900): number {
   return Math.round(target * progress);
 }
 
+/**
+ * Reduce la letra de un bloque lo justo para que quepa entero en su contenedor, sin deslizar.
+ * Dentro, las medidas van en em para que todo encoja a la vez.
+ */
+export function useFitScreen(block: RefObject<HTMLElement | null>, max = 17, min = 11.5): void {
+  useLayoutEffect(() => {
+    const el = block.current;
+    const view = el?.closest<HTMLElement>('.body');
+    if (!el || !view) return;
+    const fit = () => {
+      for (let px = max; px >= min; px -= 0.25) {
+        el.style.fontSize = `${px}px`;
+        const title = el.querySelector('h1');
+        const wide = title !== null && title.scrollWidth > title.clientWidth;
+        if (!wide && view.scrollHeight <= view.clientHeight) break;
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(view);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [block, max, min]);
+}
+
 /** Evita que la pantalla se apague mientras corre el cronómetro. */
 export function useWakeLock(active: boolean): void {
   useEffect(() => {
