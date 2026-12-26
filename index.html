@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>La Urna</title>
-<meta name="claude:search" content="La Urna, juego de fiesta en español para dos a cuatro equipos, parecido a Time's Up, Tabú y la mímica. Cada jugador mete de una a cinco palabras en una urna virtual y los equipos las adivinan en turnos de 60 segundos durante cuatro rondas: descripción, una sola palabra, mímica y sonidos. Lleva cronómetro, puntos y turnos, y se juega con un solo móvil o cada uno con el suyo, entrando con un código como en Kahoot. Fondo color vino con una urna de cerámica ilustrada.">
+<meta name="claude:search" content="La Urna, juego de fiesta en español para dos a cuatro equipos, parecido a Time's Up, Tabú y la mímica. Cada jugador mete de una a cinco palabras en una urna virtual y los equipos las adivinan en turnos de 30 segundos (20 en la última ronda) durante cuatro rondas: descripción, una sola palabra, mímica y sonidos. Lleva cronómetro, puntos y turnos, y se juega con un solo móvil o cada uno con el suyo, entrando con un código como en Kahoot. Fondo color vino con una urna de cerámica ilustrada.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#47102f">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13319,6 +13319,49 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   // src/net/session.ts
   var import_react2 = __toESM(require_react(), 1);
 
+  // src/engine/rounds.ts
+  var ROUNDS = [
+    {
+      name: "Descripción",
+      icon: "talk",
+      seconds: 30,
+      goal: "Describe la palabra hasta que tu equipo la adivine.",
+      yes: [
+        "Hablar todo lo que quieras",
+        "Explicar qué es, para qué sirve o cuándo se usa"
+      ],
+      no: ["Decir la palabra ni partes evidentes de ella", "Deletrear"],
+      example: { word: "Elefante", good: "«Es un animal enorme, tiene trompa y grandes orejas»" }
+    },
+    {
+      name: "Una sola palabra",
+      icon: "one",
+      seconds: 30,
+      goal: "Una única palabra como pista. Elígela bien.",
+      yes: ["Decir una sola palabra"],
+      no: ["Frases", "Gestos", "Palabras derivadas o de la misma familia léxica"],
+      example: { word: "Café", good: "«Desayuno»", bad: "«Cafetería»" }
+    },
+    {
+      name: "Mímica",
+      icon: "mime",
+      seconds: 30,
+      goal: "Represéntala con gestos y movimientos, en silencio.",
+      yes: ["Usar el cuerpo y los gestos"],
+      no: ["Hablar", "Emitir sonidos", "Escribir o dibujar"],
+      example: { word: "Guitarra", good: "Rasguear una guitarra invisible" }
+    },
+    {
+      name: "Sonidos",
+      icon: "sound",
+      seconds: 20,
+      goal: "Solo sonidos. Cuanto más ridículo, mejor.",
+      yes: ["Imitar animales, objetos, situaciones o lo que evoque la palabra"],
+      no: ["Decir palabras o frases", "Gestos que revelen la respuesta"],
+      example: { word: "Tren", good: "«Chucu-chucu… ¡piiiii!»" }
+    }
+  ];
+
   // src/engine/samples.ts
   var SAMPLE_TEAMS = ["Los Croquetas", "Las Verbenas"];
   var SAMPLE_PLAYERS = ["Ana", "Leo", "Marta", "Hugo", "Sofía", "Dani"];
@@ -13374,7 +13417,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   ];
 
   // src/engine/engine.ts
-  var TURN_MS = 6e4;
+  var turnMs = (round) => ROUNDS[round].seconds * 1e3;
   var MAX_WORDS_PER_PLAYER = 5;
   var MAX_PASSES = 2;
   var TOTAL_ROUNDS = 4;
@@ -13400,7 +13443,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     turn: null,
     history: [],
     deadline: null,
-    remaining: TURN_MS,
+    remaining: turnMs(0),
     lastTap: 0
   });
   function shuffle(items, rng = Math.random) {
@@ -13474,7 +13517,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       current: null,
       turn: null,
       deadline: null,
-      remaining: TURN_MS
+      remaining: turnMs(round)
     };
   }
   function prepareTurn(s) {
@@ -13488,7 +13531,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       current: null,
       aside: [],
       deadline: null,
-      remaining: TURN_MS,
+      remaining: turnMs(s.round),
       turn: {
         round: s.round,
         number: s.history.filter((t) => t.round === s.round).length + 1,
@@ -13608,7 +13651,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         return s.phase === "roundIntro" ? prepareTurn(s) : s;
       case "START_TURN":
         if (s.phase !== "ready") return s;
-        return { ...draw(s, rng), phase: "playing", deadline: a.now + TURN_MS, lastTap: a.now };
+        return { ...draw(s, rng), phase: "playing", deadline: a.now + turnMs(s.round), lastTap: a.now };
       case "HIT": {
         if (s.phase === "playing" && a.now >= s.deadline) return endTurn(s, "time", rng);
         if (!acceptsTap(s, a.wordId, a.now)) return s;
@@ -13642,7 +13685,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         if (s.phase !== "playing") return s;
         const remaining = s.deadline - a.now;
         if (remaining <= 0) return endTurn(s, "time", rng);
-        return { ...s, phase: "paused", deadline: null, remaining: Math.min(remaining, TURN_MS) };
+        return { ...s, phase: "paused", deadline: null, remaining: Math.min(remaining, turnMs(s.round)) };
       }
       case "RESUME":
         return s.phase === "paused" ? { ...s, phase: "playing", deadline: a.now + s.remaining, lastTap: a.now } : s;
@@ -13719,7 +13762,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     }
   }
   function restore(saved, savedAt, rng = Math.random) {
-    const s = { ...saved, writerOpen: false, lastTap: 0 };
+    const s = { ...saved, writerOpen: false, lastTap: 0, remaining: Math.min(saved.remaining, turnMs(saved.round)) };
     return s.phase === "playing" ? reduce(s, { type: "PAUSE", now: savedAt }, rng) : s;
   }
   function publicState(s) {
@@ -14262,7 +14305,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.6.1"
+        "1.6.3"
       ] })
     ] });
   }
@@ -14272,7 +14315,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   function Rules({ r }) {
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "rules", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: "Vale" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("h2", { children: [
+          "Vale, en turnos de ",
+          r.seconds,
+          " segundos"
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("ul", { className: "yes", children: [
           r.yes.map((x) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: x }, x)),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
@@ -14304,45 +14351,6 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] })
     ] });
   }
-
-  // src/engine/rounds.ts
-  var ROUNDS = [
-    {
-      name: "Descripción",
-      icon: "talk",
-      goal: "Describe la palabra hasta que tu equipo la adivine.",
-      yes: [
-        "Hablar todo lo que quieras",
-        "Explicar qué es, para qué sirve o cuándo se usa"
-      ],
-      no: ["Decir la palabra ni partes evidentes de ella", "Deletrear"],
-      example: { word: "Elefante", good: "«Es un animal enorme, tiene trompa y grandes orejas»" }
-    },
-    {
-      name: "Una sola palabra",
-      icon: "one",
-      goal: "Una única palabra como pista. Elígela bien.",
-      yes: ["Decir una sola palabra"],
-      no: ["Frases", "Gestos", "Palabras derivadas o de la misma familia léxica"],
-      example: { word: "Café", good: "«Desayuno»", bad: "«Cafetería»" }
-    },
-    {
-      name: "Mímica",
-      icon: "mime",
-      goal: "Represéntala con gestos y movimientos, en silencio.",
-      yes: ["Usar el cuerpo y los gestos"],
-      no: ["Hablar", "Emitir sonidos", "Escribir o dibujar"],
-      example: { word: "Guitarra", good: "Rasguear una guitarra invisible" }
-    },
-    {
-      name: "Sonidos",
-      icon: "sound",
-      goal: "Solo sonidos. Cuanto más ridículo, mejor.",
-      yes: ["Imitar animales, objetos, situaciones o lo que evoque la palabra"],
-      no: ["Decir palabras o frases", "Gestos que revelen la respuesta"],
-      example: { word: "Tren", good: "«Chucu-chucu… ¡piiiii!»" }
-    }
-  ];
 
   // src/components/SoundSettings.tsx
   var import_react5 = __toESM(require_react(), 1);
@@ -15048,13 +15056,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       }
     );
   }
-  function Clock({ ms }) {
+  function Clock({ ms, total }) {
     const seconds = Math.ceil(ms / 1e3);
     const length = 2 * Math.PI * 52;
     return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `clock ${ms > 0 && seconds <= 10 ? "hurry" : ""}`, role: "timer", "aria-label": `${seconds} segundos`, children: [
       /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", children: [
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "track" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "fill", strokeDasharray: length, strokeDashoffset: length * (1 - ms / TURN_MS) })
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "fill", strokeDasharray: length, strokeDashoffset: length * (1 - ms / total) })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: seconds })
     ] });
@@ -15103,7 +15111,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 ? "Os toca" : "Le toca a" }),
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: TURN_MS }),
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: turnMs(s.round), total: turnMs(s.round) }),
             /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 && mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: "Tú das las pistas" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
               "Da las pistas ",
               /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
@@ -15146,7 +15154,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             ] }),
             tallies
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms })
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) })
         ] }) }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: s.round + 1 < ROUNDS.length ? "Quedaos con las palabras: vuelven a salir en la próxima ronda." : "Última ronda: vigilad que no hagan trampas." }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "hint center", children: round })
@@ -15157,7 +15165,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         " da las pistas"
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "¡Adivinad!" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) }),
       tallies,
       /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
         round,
@@ -15250,7 +15258,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms })
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "slot", ref: slot, children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(WordSlip, { text: wordText(s, id) }, `${id}-${t.passes}-${t.hits.length}`),
@@ -15299,7 +15307,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: s.teams[s.turn.team] }),
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "Turno en pausa" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: s.remaining }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: s.remaining, total: turnMs(s.round) }),
           mine && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
             "La palabra está tapada.",
             !net2 && ` Que ${giver} coja el móvil antes de seguir.`
@@ -16070,8 +16078,8 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       text: "Os repartís en equipos y cada uno escribe las suyas en secreto. Todas acaban en la misma urna."
     },
     {
-      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Clock, { ms: TURN_MS }),
-      title: "Un minuto por turno",
+      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Clock, { ms: turnMs(0), total: turnMs(0) }),
+      title: `${ROUNDS[0].seconds} segundos por turno`,
       text: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
         "Una persona da pistas y su equipo adivina todas las que pueda. Cada acierto es ",
         /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: "un punto" }),
@@ -16079,6 +16087,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
           MAX_PASSES,
           " veces"
+        ] }),
+        ". En la última ronda, los turnos son de ",
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
+          ROUNDS[3].seconds,
+          " segundos"
         ] }),
         "."
       ] })
