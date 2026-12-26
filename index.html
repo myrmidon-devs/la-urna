@@ -38,7 +38,7 @@ h1:focus-visible { outline: 0 !important; }
 .opening, .opening body { background: #fff; }
 .intro { position: fixed; inset: 0; z-index: 20; background: #fff; transition: opacity .4s; }
 .intro.out { opacity: 0; pointer-events: none; }
-.intro video, .intro img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.intro video, .intro canvas, .intro img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 /* Estructura */
 .frame { animation: enter .32s cubic-bezier(.2, .8, .3, 1); }
@@ -1122,13 +1122,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       "use strict";
       var React = require_react();
       function formatProdErrorMessage(code) {
-        var url2 = "https://react.dev/errors/" + code;
+        var url = "https://react.dev/errors/" + code;
         if (1 < arguments.length) {
-          url2 += "?args[]=" + encodeURIComponent(arguments[1]);
+          url += "?args[]=" + encodeURIComponent(arguments[1]);
           for (var i = 2; i < arguments.length; i++)
-            url2 += "&args[]=" + encodeURIComponent(arguments[i]);
+            url += "&args[]=" + encodeURIComponent(arguments[i]);
         }
-        return "Minified React error #" + code + "; visit " + url2 + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+        return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
       }
       function noop() {
       }
@@ -1299,13 +1299,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       var React = require_react();
       var ReactDOM = require_react_dom();
       function formatProdErrorMessage(code) {
-        var url2 = "https://react.dev/errors/" + code;
+        var url = "https://react.dev/errors/" + code;
         if (1 < arguments.length) {
-          url2 += "?args[]=" + encodeURIComponent(arguments[1]);
+          url += "?args[]=" + encodeURIComponent(arguments[1]);
           for (var i = 2; i < arguments.length; i++)
-            url2 += "&args[]=" + encodeURIComponent(arguments[i]);
+            url += "&args[]=" + encodeURIComponent(arguments[i]);
         }
-        return "Minified React error #" + code + "; visit " + url2 + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+        return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
       }
       function isValidContainer(node) {
         return !(!node || 1 !== node.nodeType && 9 !== node.nodeType && 11 !== node.nodeType);
@@ -2386,8 +2386,8 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         ["xHeight", "x-height"]
       ]);
       var isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
-      function sanitizeURL(url2) {
-        return isJavaScriptProtocol.test("" + url2) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url2;
+      function sanitizeURL(url) {
+        return isJavaScriptProtocol.test("" + url) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url;
       }
       function noop$1() {
       }
@@ -3622,10 +3622,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           refCount: 0
         };
       }
-      function releaseCache(cache) {
-        cache.refCount--;
-        0 === cache.refCount && scheduleCallback$2(NormalPriority, function() {
-          cache.controller.abort();
+      function releaseCache(cache2) {
+        cache2.refCount--;
+        0 === cache2.refCount && scheduleCallback$2(NormalPriority, function() {
+          cache2.controller.abort();
         });
       }
       var currentEntangledListeners = null;
@@ -8985,21 +8985,21 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             case 23:
             case 22:
               if (null !== fiber.memoizedState && null !== fiber.memoizedState.cachePool) {
-                var cache = fiber.memoizedState.cachePool.pool;
-                null != cache && cache.refCount++;
+                var cache2 = fiber.memoizedState.cachePool.pool;
+                null != cache2 && cache2.refCount++;
               }
               break;
             case 24:
               releaseCache(fiber.memoizedState.cache);
           }
-          cache = fiber.child;
-          if (null !== cache) cache.return = fiber, nextEffect = cache;
+          cache2 = fiber.child;
+          if (null !== cache2) cache2.return = fiber, nextEffect = cache2;
           else
             a: for (fiber = deletedSubtreeRoot; null !== nextEffect; ) {
-              cache = nextEffect;
-              var sibling = cache.sibling, returnFiber = cache.return;
-              detachFiberAfterEffects(cache);
-              if (cache === fiber) {
+              cache2 = nextEffect;
+              var sibling = cache2.sibling, returnFiber = cache2.return;
+              detachFiberAfterEffects(cache2);
+              if (cache2 === fiber) {
                 nextEffect = null;
                 break a;
               }
@@ -9014,8 +9014,8 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       }
       var DefaultAsyncDispatcher = {
         getCacheForType: function(resourceType) {
-          var cache = readContext(CacheContext), cacheForType = cache.data.get(resourceType);
-          void 0 === cacheForType && (cacheForType = resourceType(), cache.data.set(resourceType, cacheForType));
+          var cache2 = readContext(CacheContext), cacheForType = cache2.data.get(resourceType);
+          void 0 === cacheForType && (cacheForType = resourceType(), cache2.data.set(resourceType, cacheForType));
           return cacheForType;
         },
         cacheSignal: function() {
@@ -12154,24 +12154,24 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       var tagCaches = null;
       function getHydratableHoistableCache(type, keyAttribute, ownerDocument) {
         if (null === tagCaches) {
-          var cache = /* @__PURE__ */ new Map();
+          var cache2 = /* @__PURE__ */ new Map();
           var caches = tagCaches = /* @__PURE__ */ new Map();
-          caches.set(ownerDocument, cache);
+          caches.set(ownerDocument, cache2);
         } else
-          caches = tagCaches, cache = caches.get(ownerDocument), cache || (cache = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache));
-        if (cache.has(type)) return cache;
-        cache.set(type, null);
+          caches = tagCaches, cache2 = caches.get(ownerDocument), cache2 || (cache2 = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache2));
+        if (cache2.has(type)) return cache2;
+        cache2.set(type, null);
         ownerDocument = ownerDocument.getElementsByTagName(type);
         for (caches = 0; caches < ownerDocument.length; caches++) {
           var node = ownerDocument[caches];
           if (!(node[internalHoistableMarker] || node[internalInstanceKey] || "link" === type && "stylesheet" === node.getAttribute("rel")) && "http://www.w3.org/2000/svg" !== node.namespaceURI) {
             var nodeKey = node.getAttribute(keyAttribute) || "";
             nodeKey = type + nodeKey;
-            var existing = cache.get(nodeKey);
-            existing ? existing.push(node) : cache.set(nodeKey, [node]);
+            var existing = cache2.get(nodeKey);
+            existing ? existing.push(node) : cache2.set(nodeKey, [node]);
           }
         }
-        return cache;
+        return cache2;
       }
       function mountHoistable(hoistableRoot, type, instance) {
         hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
@@ -13807,7 +13807,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   };
   var openMqtt = async (room, role, onMessage, onStatus) => {
     const [code = "", topic = ""] = room.split(":");
-    const url2 = BROKERS[codeIndex(code) % BROKERS.length];
+    const url = BROKERS[codeIndex(code) % BROKERS.length];
     const inbox = `laurna/1/${topic}/${role === "host" ? "c" : "h"}`;
     const outbox = `laurna/1/${topic}/${role === "host" ? "h" : "c"}`;
     let ws = null;
@@ -13819,7 +13819,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     function connect2() {
       if (closed) return;
       clearTimeout(retry);
-      const sock = new WebSocket(url2, "mqtt");
+      const sock = new WebSocket(url, "mqtt");
       ws = sock;
       heard = Date.now();
       sock.binaryType = "arraybuffer";
@@ -14234,7 +14234,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.5"
+        "1.5.1"
       ] })
     ] });
   }
@@ -14478,20 +14478,233 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     ] });
   }
 
+  // src/lib/mp4.ts
+  function readMp4(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u32 = (at) => view.getUint32(at);
+    const name = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
+    function boxes(start2, end) {
+      const out2 = [];
+      for (let at = start2; at + 8 <= end; ) {
+        let size = u32(at);
+        let head = 8;
+        if (size === 1) {
+          size = Number(view.getBigUint64(at + 8));
+          head = 16;
+        } else if (size === 0) size = end - at;
+        if (size < head) break;
+        out2.push({ type: name(at + 4), start: at + head, end: at + size });
+        at += size;
+      }
+      return out2;
+    }
+    const inside = (b, ...path) => {
+      let box = b;
+      for (const type of path) {
+        const next3 = boxes(box.start, box.end).find((x) => x.type === type);
+        if (!next3) throw new Error(`MP4 sin ${type}`);
+        box = next3;
+      }
+      return box;
+    };
+    const maybe = (b, type) => boxes(b.start, b.end).find((x) => x.type === type);
+    const moov = inside({ type: "", start: 0, end: bytes.length }, "moov");
+    const track = boxes(moov.start, moov.end).filter((b) => b.type === "trak").find((t) => name(inside(t, "mdia", "hdlr").start + 8) === "vide");
+    if (!track) throw new Error("MP4 sin vídeo");
+    const mdhd = inside(track, "mdia", "mdhd");
+    const scale = u32(mdhd.start + (bytes[mdhd.start] === 1 ? 20 : 12));
+    const stbl = inside(track, "mdia", "minf", "stbl");
+    const entry = boxes(inside(stbl, "stsd").start + 8, inside(stbl, "stsd").end)[0];
+    const avcC = boxes(entry.start + 78, entry.end).find((b) => b.type === "avcC");
+    const description = bytes.slice(avcC.start, avcC.end);
+    const hex = (n) => n.toString(16).padStart(2, "0");
+    const runs = (b, read2) => {
+      const out2 = [];
+      if (b) for (let i = 0; i < u32(b.start + 4); i++) out2.push(...Array(u32(b.start + 8 + i * 8)).fill(read2(b.start + 12 + i * 8)));
+      return out2;
+    };
+    const lengths = runs(inside(stbl, "stts"), u32);
+    const shifts = runs(maybe(stbl, "ctts"), (at) => view.getInt32(at));
+    const stsz = inside(stbl, "stsz");
+    const fixed = u32(stsz.start + 4);
+    const count = u32(stsz.start + 8);
+    const stss = maybe(stbl, "stss");
+    const keys = stss && new Set(Array.from({ length: u32(stss.start + 4) }, (_, i) => u32(stss.start + 8 + i * 4) - 1));
+    const co64 = maybe(stbl, "co64");
+    const chunks = co64 ?? inside(stbl, "stco");
+    const offset2 = (i) => co64 ? Number(view.getBigUint64(chunks.start + 8 + i * 8)) : u32(chunks.start + 8 + i * 4);
+    const stsc = inside(stbl, "stsc");
+    const groups = Array.from({ length: u32(stsc.start + 4) }, (_, i) => ({
+      first: u32(stsc.start + 8 + i * 12) - 1,
+      per: u32(stsc.start + 12 + i * 12)
+    }));
+    const samples = [];
+    let decodeAt = 0;
+    for (let c = 0; c < u32(chunks.start + 4); c++) {
+      let at = offset2(c);
+      const per = groups.filter((g) => g.first <= c).pop().per;
+      for (let k = 0; k < per && samples.length < count; k++) {
+        const i = samples.length;
+        const size = fixed || u32(stsz.start + 12 + i * 4);
+        samples.push({
+          data: bytes.subarray(at, at + size),
+          key: !keys || keys.has(i),
+          time: (decodeAt + (shifts[i] ?? 0)) / scale * 1e6,
+          length: lengths[i] / scale * 1e6
+        });
+        decodeAt += lengths[i];
+        at += size;
+      }
+    }
+    const first = Math.min(...samples.map((s) => s.time));
+    samples.forEach((s) => s.time = Math.round(s.time - first));
+    return {
+      codec: `avc1.${hex(description[1])}${hex(description[2])}${hex(description[3])}`,
+      description,
+      width: view.getUint16(entry.start + 24),
+      height: view.getUint16(entry.start + 26),
+      samples
+    };
+  }
+
   // src/lib/intro.ts
-  var START_LIMIT_MS = 3e3;
+  var START_LIMIT_MS = 1500;
   var STILL_MS = 1500;
   var FADE_MS = 400;
-  var url = null;
-  function videoUrl() {
-    if (!url) {
-      const raw = atob(document.getElementById("intro-video").textContent.trim());
-      const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
-      url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
-    }
-    return url;
+  var cache = null;
+  var videoBytes = () => cache ?? (cache = Uint8Array.from(atob(document.getElementById("intro-video").textContent.trim()), (c) => c.charCodeAt(0)));
+  function withTag(box) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      const url = URL.createObjectURL(new Blob([videoBytes()], { type: "video/mp4" }));
+      let started = false;
+      let over = false;
+      const end = (ok) => {
+        if (over) return;
+        over = true;
+        clearTimeout(limit);
+        document.removeEventListener("visibilitychange", wake);
+        if (!ok) {
+          video.pause();
+          video.remove();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 2e3);
+        if (ok) resolve();
+        else reject(new Error("el vídeo no arranca"));
+      };
+      const limit = setTimeout(() => !document.hidden && end(false), START_LIMIT_MS);
+      const wake = () => {
+        if (!document.hidden && video.paused) video.play().catch(() => end(started));
+      };
+      document.addEventListener("visibilitychange", wake);
+      video.playsInline = true;
+      video.preload = "auto";
+      video.disablePictureInPicture = true;
+      video.muted = isMuted();
+      video.ontimeupdate = () => {
+        if (video.currentTime > 0) {
+          started = true;
+          clearTimeout(limit);
+        }
+      };
+      video.onended = () => end(true);
+      video.onerror = () => end(started);
+      box.onpointerup = () => {
+        if (!isMuted()) video.muted = false;
+      };
+      video.src = url;
+      box.append(video);
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => end(false));
+      });
+    });
   }
-  function playIntro() {
+  async function withCanvas(box) {
+    if (!("VideoDecoder" in window)) throw new Error("sin decodificador");
+    const { samples, width, height, codec, description } = readMp4(videoBytes());
+    const config = { codec, description, codedWidth: width, codedHeight: height };
+    if (!(await VideoDecoder.isConfigSupported(config)).supported) throw new Error("vídeo no compatible");
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const pen = canvas.getContext("2d", { alpha: false });
+    pen.fillStyle = "#fff";
+    pen.fillRect(0, 0, width, height);
+    box.append(canvas);
+    await new Promise((resolve, reject) => {
+      const ready = [];
+      const total = Math.max(...samples.map((s) => s.time + s.length)) / 1e3;
+      let fed = 0;
+      let begin = null;
+      let painted = performance.now();
+      const fail = (e) => {
+        cancelAnimationFrame(loop);
+        ready.forEach((f) => f.close());
+        canvas.remove();
+        reject(e instanceof Error ? e : new Error(String(e)));
+      };
+      const decoder = new VideoDecoder({ output: (f) => ready.push(f), error: fail });
+      decoder.configure(config);
+      const feed = () => {
+        while (fed < samples.length && decoder.decodeQueueSize + ready.length < 8) {
+          const s = samples[fed++];
+          decoder.decode(new EncodedVideoChunk({ type: s.key ? "key" : "delta", timestamp: s.time, duration: s.length, data: s.data }));
+          if (fed === samples.length) decoder.flush().catch(() => {
+          });
+        }
+      };
+      const step2 = (now) => {
+        if (decoder.state === "closed") return;
+        if (begin !== null && now - painted > 500) begin += now - painted;
+        painted = now;
+        feed();
+        if (begin === null && ready.length > 0) {
+          begin = now;
+          box.onpointerup = () => void playSound(() => (performance.now() - begin) / 1e3);
+        }
+        const at = begin === null ? 0 : now - begin;
+        let frame;
+        while (ready[0] && ready[0].timestamp / 1e3 <= at) {
+          frame?.close();
+          frame = ready.shift();
+        }
+        if (frame) {
+          pen.drawImage(frame, 0, 0, width, height);
+          frame.close();
+        }
+        if (begin !== null && at >= total) {
+          ready.forEach((f) => f.close());
+          decoder.close();
+          resolve();
+        } else loop = requestAnimationFrame(step2);
+      };
+      let loop = requestAnimationFrame(step2);
+      setTimeout(() => begin === null && fail("el decodificador no responde"), 3e3);
+    });
+  }
+  async function playSound(position) {
+    if (isMuted()) return;
+    unlockAudio();
+    const audio = audioOut();
+    if (!audio) return;
+    try {
+      const sound = await audio.ctx.decodeAudioData(videoBytes().slice().buffer);
+      if (position() >= sound.duration) return;
+      const source = audio.ctx.createBufferSource();
+      source.buffer = sound;
+      source.connect(audio.ctx.destination);
+      source.start(0, position());
+    } catch {
+    }
+  }
+  async function withStill(box) {
+    const img = new Image();
+    img.src = document.getElementById("intro-still").textContent.trim();
+    box.append(img);
+    await new Promise((r) => setTimeout(r, STILL_MS));
+  }
+  async function playIntro() {
     const box = document.createElement("div");
     box.className = "intro";
     box.setAttribute("role", "img");
@@ -14500,57 +14713,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     app.inert = true;
     document.body.append(box);
     document.documentElement.classList.remove("opening");
-    return new Promise((resolve) => {
-      let over = false;
-      const finish = () => {
-        if (over) return;
-        over = true;
-        app.inert = false;
-        box.classList.add("out");
-        setTimeout(() => box.remove(), FADE_MS);
-        resolve();
-      };
-      const still = () => {
-        if (over) return;
-        const img = new Image();
-        img.src = document.getElementById("intro-still").textContent.trim();
-        box.replaceChildren(img);
-        setTimeout(finish, STILL_MS);
-      };
-      try {
-        const video = document.createElement("video");
-        video.playsInline = true;
-        video.preload = "auto";
-        video.disablePictureInPicture = true;
-        video.muted = isMuted();
-        video.src = videoUrl();
-        box.append(video);
-        const limit = setTimeout(still, START_LIMIT_MS);
-        video.onplaying = () => clearTimeout(limit);
-        video.onended = finish;
-        video.onerror = () => {
-          clearTimeout(limit);
-          still();
-        };
-        const wake = () => {
-          if (over) document.removeEventListener("visibilitychange", wake);
-          else if (!document.hidden && video.paused) video.play().catch(finish);
-        };
-        document.addEventListener("visibilitychange", wake);
-        box.onpointerup = () => {
-          if (!isMuted()) video.muted = false;
-        };
-        video.play().catch(() => {
-          video.muted = true;
-          video.play().catch(() => {
-            clearTimeout(limit);
-            still();
-          });
-        });
-      } catch {
-        still();
-      }
-    });
+    try {
+      await withTag(box).catch(() => withCanvas(box)).catch(() => withStill(box));
+    } finally {
+      app.inert = false;
+      box.classList.add("out");
+      setTimeout(() => box.remove(), FADE_MS);
+    }
   }
 
   // src/lib/hooks.ts
