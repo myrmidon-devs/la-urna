@@ -4,7 +4,7 @@ import { RoundArt } from '../components/RoundArt';
 import { Rules } from '../components/Rules';
 import { ScoreBar } from '../components/ScoreBar';
 import { Button, ResetContext, Screen, Title } from '../components/ui';
-import { canPass, MAX_PASSES, passesLeft, playerName, turnPoints, turnMs, wordsLeft, wordText } from '../engine/engine';
+import { canPass, compensated, MAX_PASSES, passesLeft, playerName, turnPoints, turnMs, wordsLeft, wordText } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { sounds } from '../lib/audio';
@@ -153,6 +153,7 @@ export function Ready({ s, onMenu }: Props) {
         </>
       )}
       <p className="hint center">
+        {compensated(s) && 'Repite turno porque el anterior fue muy corto. '}
         {ROUNDS[s.round]!.name}. {wordsLeft(s) === 1 ? 'Queda' : 'Quedan'} {words(wordsLeft(s))} en la urna.
       </p>
     </Screen>

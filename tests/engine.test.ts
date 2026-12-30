@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  canPass, checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, MAX_PASSES, normalize, reduce, passesLeft, recommendedWords, restore, score, TAP_GUARD_MS, turnMs, wordsLeft,
+  canPass, checkPlayers, checkTeams, checkWords, fitTeams, initialState, leaders, MAX_PASSES, normalize, reduce, passesLeft, recommendedWords, restore, score, TAP_GUARD_MS, turnMs, wasCutShort, wordsLeft,
 } from '../src/engine/engine';
 import type { Action, GameState, Player } from '../src/engine/types';
 
@@ -37,6 +37,7 @@ const playing = (n = 4): GameState =>
   reduce(reduce(setup(n), { type: 'ROUND_READY' }), { type: 'START_TURN', now: 0 });
 
 test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
+  let compensations = 0;
   for (let seed = 1; seed <= 500; seed++) {
     const rng = rngFrom(seed);
     const teams = 2 + (seed % 3);
@@ -45,6 +46,8 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
     let s = setup(n, rng, each, teams);
     let now = 1_000;
     let expectedTeam = 0;
+    let expectedPlayer: string | null = null;
+    let turnStart = 0;
     const tally = Array<number>(teams).fill(0);
     const guessed: Set<string>[] = [new Set(), new Set(), new Set(), new Set()];
     const go = (a: Action) => (s = reduce(s, a, rng));
@@ -58,6 +61,8 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
       } else if (s.phase === 'ready') {
         assert.equal(s.turn!.team, expectedTeam);
         assert.equal(s.players.find((p) => p.id === s.turn!.playerId)!.team, expectedTeam);
+        if (expectedPlayer) assert.equal(s.turn!.playerId, expectedPlayer);
+        turnStart = now;
         go({ type: 'START_TURN', now });
         assert.equal(s.deadline! - now, s.round === 3 ? 20_000 : 30_000);
       } else if (s.phase === 'playing') {
@@ -81,7 +86,13 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
           guessed[s.round]!.delete(id);
           tally[s.turn!.team]!--;
         }
-        expectedTeam = (expectedTeam + 1) % teams;
+        // Regla escrita aparte, para no comprobar el motor consigo mismo.
+        const t = s.turn!;
+        const used = now - turnStart;
+        const repeats = s.urn.length + t.annulled.length === 0 && t.number > 1 && (t.hits.length <= 3 || used <= (s.round === 3 ? 20_000 : 30_000) / 3);
+        expectedPlayer = repeats ? t.playerId : null;
+        if (repeats) compensations++;
+        else expectedTeam = (expectedTeam + 1) % teams;
         go({ type: 'NEXT' });
       } else if (s.phase === 'roundEnd') {
         assert.equal(guessed[s.round]!.size, n * each);
@@ -96,6 +107,56 @@ test('500 partidas al azar: reglas, puntos y rondas siempre cuadran', () => {
     const best = Math.max(...tally);
     assert.deepEqual(leaders(s), tally.flatMap((p, t) => (p === best ? [t] : [])));
   }
+  assert.ok(compensations > 100, 'casi no se ha probado la compensación');
+});
+
+/** Ronda 1 con 8 palabras: el primer equipo deja `left` y el segundo las acierta cada `gap` ms. */
+function closeRound(left: number, gap: number, n = 4): GameState {
+  let s = playing(n);
+  let now = 0;
+  while (wordsLeft(s) > left) s = reduce(s, { type: 'HIT', wordId: s.current!, now: (now += 500) });
+  s = reduce(reduce(s, { type: 'TICK', now: TURN_MS }), { type: 'NEXT' });
+  s = reduce(s, { type: 'START_TURN', now: (now = 100_000) });
+  while (s.phase === 'playing') s = reduce(s, { type: 'HIT', wordId: s.current!, now: (now += gap) });
+  return s;
+}
+const nextRound = (s: GameState): GameState =>
+  reduce(reduce(reduce(s, { type: 'NEXT' }), { type: 'NEXT' }), { type: 'ROUND_READY' });
+
+test('quien cierra la ronda con 3 palabras o menos empieza la siguiente', () => {
+  for (const left of [1, 2, 3]) {
+    const s = closeRound(left, 6_000);
+    const again = nextRound(s);
+    assert.equal(again.round, 1);
+    assert.equal(again.turn!.team, 1);
+    assert.equal(again.turn!.playerId, s.turn!.playerId);
+    assert.equal(again.remaining, turnMs(1));
+    // Después sigue el otro equipo, y en el suyo le toca al compañero.
+    let after = reduce(reduce(again, { type: 'START_TURN', now: 0 }), { type: 'TICK', now: TURN_MS });
+    after = reduce(after, { type: 'NEXT' });
+    assert.equal(after.turn!.team, 0);
+    after = reduce(reduce(reduce(after, { type: 'START_TURN', now: 0 }), { type: 'TICK', now: TURN_MS }), { type: 'NEXT' });
+    assert.equal(after.turn!.team, 1);
+    assert.notEqual(after.turn!.playerId, s.turn!.playerId);
+  }
+});
+
+test('con más palabras solo repite si el turno duró un tercio o menos', () => {
+  assert.equal(nextRound(closeRound(4, 2_500)).turn!.team, 1); // 10 s
+  assert.equal(nextRound(closeRound(4, 2_600)).turn!.team, 0); // 10,4 s
+});
+
+test('no repite quien vacía la urna en el primer turno ni si se retira un acierto', () => {
+  let s = playing();
+  let now = 0;
+  while (s.phase === 'playing') s = reduce(s, { type: 'HIT', wordId: s.current!, now: (now += 500) });
+  assert.equal(wasCutShort(s.turn!), false);
+  assert.equal(nextRound(s).turn!.team, 1);
+  const short = closeRound(2, 1_000);
+  const annulled = reduce(short, { type: 'TOGGLE_ANNUL', wordId: short.turn!.hits[0]! });
+  const go = reduce(annulled, { type: 'NEXT' });
+  assert.equal(go.phase, 'ready');
+  assert.equal(go.turn!.team, 0);
 });
 
 test('no se puntúa cuando se acaba el tiempo', () => {

@@ -48,6 +48,8 @@ footer .column { gap: 10px; }
 .tone-r3 { --field: #ffa04d; --on: var(--ink); }
 [class*="tone-t"] :focus-visible, [class*="tone-r"] :focus-visible { outline-color: var(--ink); }
 .hint { opacity: .88; }
+.again { background: var(--team); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 12px 16px; }
+.again strong { display: block; font-weight: 900; }
 .center { text-align: center; }
 .goal { font-size: 19px; font-weight: 600; }
 .error { font-weight: 700; color: var(--sun); min-height: 1.45em; }

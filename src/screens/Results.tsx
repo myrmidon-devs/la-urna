@@ -3,7 +3,7 @@ import { CountUp } from '../components/CountUp';
 import { ScoreBar } from '../components/ScoreBar';
 import { Button, Screen, Title } from '../components/ui';
 import { Urn } from '../components/Urn';
-import { leaders, playerName, score, TOTAL_ROUNDS, turnPoints } from '../engine/engine';
+import { compensated, leaders, playerName, score, SHORT_TURN_WORDS, TOTAL_ROUNDS, turnPoints } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
 import type { GameState } from '../engine/types';
 import { dispatch } from '../lib/store';
@@ -48,6 +48,7 @@ const join = (names: string[]) => new Intl.ListFormat('es').format(names);
 export function RoundEnd({ s, onMenu }: { s: GameState; onMenu: () => void }) {
   const top = leaders(s, s.round);
   const last = s.round + 1 === TOTAL_ROUNDS;
+  const again = last ? null : compensated(s);
   return (
     <Screen
       tone={`r${s.round}`}
@@ -60,6 +61,12 @@ export function RoundEnd({ s, onMenu }: { s: GameState; onMenu: () => void }) {
     >
       <Title>{top.length > 1 ? 'Ronda empatada' : `Ronda para ${s.teams[top[0]!]}`}</Title>
       <Totals s={s} />
+      {again && (
+        <p className={`again t${again.team}`}>
+          <strong>{playerName(s, again.playerId)} empieza la próxima ronda.</strong>
+          {again.hits.length <= SHORT_TURN_WORDS ? `Solo le quedaba${again.hits.length === 1 ? '' : 'n'} ${words(again.hits.length)}` : 'Su turno duró muy poco'}, así que {s.teams[again.team]} repite turno.
+        </p>
+      )}
       <section className="card">
         <h2>Puntos por ronda</h2>
         {ROUNDS.slice(0, s.round + 1).map((_, i) => <RoundBars key={i} s={s} round={i} />)}

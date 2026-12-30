@@ -59,7 +59,8 @@ En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. 
 - **Puntos:** no se guardan aparte, se calculan a partir de los turnos jugados.
 - **Tiempo:** se compara con la hora de fin del turno. Un turno dura 30 segundos (20 en la ronda de sonidos) y un toque a partir del cero no puntúa.
 - **Pasar:** dos veces por turno como máximo. La palabra se aparta. Si la urna se agota, las pasadas vuelven a salir en el mismo turno; si no, vuelven al acabar. La última palabra no se puede pasar.
-- **Rondas:** acaban al acertar todas las palabras, aunque sobre tiempo. El orden de los equipos sigue alternándose de una ronda a otra.
+- **Rondas:** acaban al acertar todas las palabras, aunque sobre tiempo. El orden de los equipos sigue alternándose de una ronda a otra, salvo en el caso siguiente.
+- **Último turno corto:** si quien vacía la urna acierta 3 palabras o menos, o gasta un tercio del turno o menos, empieza también la ronda siguiente con su turno completo. No se aplica al primer turno de la ronda, que tuvo la urna entera.
 - **Sin trampas:** las palabras metidas en la urna no se pueden ver ni cambiar, y lo que se está escribiendo no se guarda hasta pulsar A LA URNA.
 - **Música:** se genera en `src/lib/music.ts`, sin archivos de audio. Se calla en la ronda de sonidos y, en línea, solo suena en el móvil que crea la partida.
 - **Recarga:** el turno en marcha vuelve en pausa, con el tiempo que quedaba y la palabra tapada.
@@ -67,7 +68,7 @@ En **Ajustes**, tocando cinco veces la versión, aparece el modo desarrollador. 
 ## Cambios habituales
 
 - Duración del turno en cada ronda: `seconds`, en `src/engine/rounds.ts`.
-- Pases por turno, palabras recomendadas y número de equipos y jugadores: constantes al principio de `src/engine/engine.ts`.
+- Pases por turno, límites del último turno corto, palabras recomendadas y número de equipos y jugadores: constantes al principio de `src/engine/engine.ts`.
 - Palabras de ejemplo: `src/engine/samples.ts`.
 - Textos de las rondas: `src/engine/rounds.ts`.
 - Colores: variables al principio de `src/styles.css`.

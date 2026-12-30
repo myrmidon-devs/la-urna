@@ -32,7 +32,7 @@ from cryptography.x509.oid import NameOID
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKAGE, LABEL = 'com.laurna.juego', 'La Urna'
-VERSION_CODE = 12  # sube uno en cada APK que se reparta
+VERSION_CODE = 13  # sube uno en cada APK que se reparta
 VERSION_NAME = json.loads((ROOT / 'package.json').read_text())['version'].removesuffix('.0')
 MIN_SDK, TARGET_SDK = 24, 34
 ICON_PATH = 'res/mipmap-xxxhdpi-v4/ic_launcher.png'
