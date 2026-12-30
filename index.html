@@ -59,6 +59,8 @@ footer .column { gap: 10px; }
 .tone-r3 { --field: #ffa04d; --on: var(--ink); }
 [class*="tone-t"] :focus-visible, [class*="tone-r"] :focus-visible { outline-color: var(--ink); }
 .hint { opacity: .88; }
+.again { background: var(--team); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 12px 16px; }
+.again strong { display: block; font-weight: 900; }
 .center { text-align: center; }
 .goal { font-size: 19px; font-weight: 600; }
 .error { font-weight: 700; color: var(--sun); min-height: 1.45em; }
@@ -13420,6 +13422,8 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   var turnMs = (round) => ROUNDS[round].seconds * 1e3;
   var MAX_WORDS_PER_PLAYER = 5;
   var MAX_PASSES = 2;
+  var SHORT_TURN_WORDS = 3;
+  var SHORT_TURN_TIME = 1 / 3;
   var TOTAL_ROUNDS = 4;
   var MIN_TEAMS = 2;
   var MAX_TEAMS = 4;
@@ -13474,6 +13478,16 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     return points.flatMap((p, t) => p === top ? [t] : []);
   }
   var wordsLeft = (s) => s.urn.length + s.aside.length + (s.current ? 1 : 0) + (s.turn?.annulled.length ?? 0);
+  function wasCutShort(t) {
+    if (!t || t.endedBy !== "empty" || t.annulled.length > 0 || t.number === 1) return false;
+    const used = turnMs(t.round) - (t.left ?? 0);
+    return t.hits.length <= SHORT_TURN_WORDS || used <= turnMs(t.round) * SHORT_TURN_TIME;
+  }
+  function compensated(s) {
+    const last = s.history[s.history.length - 1];
+    const between = s.phase === "roundEnd" || s.phase === "roundIntro" || s.turn?.number === 1;
+    return between && last && wasCutShort(last) ? last : null;
+  }
   var passesLeft = (s) => Math.max(0, MAX_PASSES - (s.turn?.passes ?? 0));
   var canPass = (s) => passesLeft(s) > 0 && s.urn.length + s.aside.length > 0;
   var isSetup = (s) => ["welcome", "teams", "lobby", "players", "words", "summary"].includes(s.phase);
@@ -13522,9 +13536,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
   function prepareTurn(s) {
     const last = s.history[s.history.length - 1];
-    const team = last ? (last.team + 1) % s.teams.length : 0;
+    const again = last && wasCutShort(last) ? last : null;
+    const team = again ? again.team : last ? (last.team + 1) % s.teams.length : 0;
     const mates = teamPlayers(s, team);
-    const played = s.history.filter((t) => t.team === team).length;
+    const played = s.history.filter((t) => t.team === team && !wasCutShort(t)).length;
     return {
       ...s,
       phase: "ready",
@@ -13536,7 +13551,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         round: s.round,
         number: s.history.filter((t) => t.round === s.round).length + 1,
         team,
-        playerId: mates[played % mates.length]?.id ?? "",
+        playerId: again?.playerId ?? mates[played % mates.length]?.id ?? "",
         hits: [],
         annulled: [],
         passes: 0,
@@ -13554,7 +13569,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const [current = null, ...rest] = urn;
     return { ...s, urn: rest, aside, current };
   }
-  function endTurn(s, reason, rng) {
+  function endTurn(s, reason, rng, left = 0) {
     if (!s.turn) return s;
     const back2 = [...s.urn, ...s.aside, ...s.current ? [s.current] : []];
     return {
@@ -13565,7 +13580,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       current: null,
       deadline: null,
       remaining: 0,
-      turn: { ...s.turn, endedBy: reason }
+      turn: { ...s.turn, endedBy: reason, left }
     };
   }
   function acceptsTap(s, wordId, now) {
@@ -13663,7 +13678,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           turn: { ...s.turn, hits: [...s.turn.hits, a.wordId], streak, bestStreak: Math.max(streak, s.turn.bestStreak ?? 0) }
         };
         const next3 = draw(hit, rng);
-        return next3.current ? next3 : endTurn(next3, "empty", rng);
+        return next3.current ? next3 : endTurn(next3, "empty", rng, s.deadline - a.now);
       }
       case "PASS": {
         if (s.phase === "playing" && a.now >= s.deadline) return endTurn(s, "time", rng);
@@ -14305,7 +14320,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.6.3"
+        "1.7"
       ] })
     ] });
   }
@@ -15118,6 +15133,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             ] }) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
+            compensated(s) && "Repite turno porque el anterior fue muy corto. ",
             ROUNDS[s.round].name,
             ". ",
             wordsLeft(s) === 1 ? "Queda" : "Quedan",
@@ -15993,6 +16009,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   function RoundEnd({ s, onMenu }) {
     const top = leaders(s, s.round);
     const last = s.round + 1 === TOTAL_ROUNDS;
+    const again = last ? null : compensated(s);
     return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
       Screen,
       {
@@ -16006,6 +16023,16 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         children: [
           /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: top.length > 1 ? "Ronda empatada" : `Ronda para ${s.teams[top[0]]}` }),
           /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Totals, { s }),
+          again && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: `again t${again.team}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("strong", { children: [
+              playerName(s, again.playerId),
+              " empieza la próxima ronda."
+            ] }),
+            again.hits.length <= SHORT_TURN_WORDS ? `Solo le quedaba${again.hits.length === 1 ? "" : "n"} ${words(again.hits.length)}` : "Su turno duró muy poco",
+            ", así que ",
+            s.teams[again.team],
+            " repite turno."
+          ] }),
           /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "card", children: [
             /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: "Puntos por ronda" }),
             ROUNDS.slice(0, s.round + 1).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(RoundBars, { s, round: i }, i))
