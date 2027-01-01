@@ -122,7 +122,7 @@ export function Amount({ s, players, chosen, onChoose }: AmountProps) {
         onLess={() => pick(each - 1)} onMore={() => pick(each + 1)}
       />
       <p>
-        Para {players} jugadores recomendamos <strong>{advice} {plural(advice)}</strong> cada uno.{' '}
+        Para {players} {players === 1 ? 'jugador' : 'jugadores'} recomendamos <strong>{advice} {plural(advice)}</strong> cada uno.{' '}
         Con {each} habrá {players * each} en la urna.
       </p>
       {each !== advice && <button type="button" onClick={() => onChoose(null)}>Usar la recomendación</button>}

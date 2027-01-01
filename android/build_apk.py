@@ -22,7 +22,7 @@ y firma v2. Equivale a este MainActivity:
 Uso: python3 android/build_apk.py [clave.pem]   (requiere el paquete cryptography)
 La clave se crea si no existe. Guárdala: las actualizaciones deben firmarse con la misma.
 """
-import base64, datetime, hashlib, pathlib, struct, sys, zipfile, zlib
+import base64, datetime, hashlib, json, pathlib, struct, sys, zipfile, zlib
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -32,7 +32,8 @@ from cryptography.x509.oid import NameOID
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKAGE, LABEL = 'com.laurna.juego', 'La Urna'
-VERSION_CODE, VERSION_NAME = 5, '1.4'
+VERSION_CODE = 13  # sube uno en cada APK que se reparta
+VERSION_NAME = json.loads((ROOT / 'package.json').read_text())['version'].removesuffix('.0')
 MIN_SDK, TARGET_SDK = 24, 34
 ICON_PATH = 'res/mipmap-xxxhdpi-v4/ic_launcher.png'
 ICON_ID = 0x7F010000

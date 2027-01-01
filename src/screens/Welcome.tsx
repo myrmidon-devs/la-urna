@@ -7,11 +7,11 @@ interface Props {
   onNew: () => void;
   /** Sin él, no se ofrece entrar con código. */
   onJoin?: () => void;
-  onDemo: () => void;
+  onHow: () => void;
   onSound: () => void;
 }
 
-export function Welcome({ canContinue, onContinue, onNew, onJoin, onDemo, onSound }: Props) {
+export function Welcome({ canContinue, onContinue, onNew, onJoin, onHow, onSound }: Props) {
   return (
     <main className="screen welcome">
       <div className="poster">
@@ -25,8 +25,8 @@ export function Welcome({ canContinue, onContinue, onNew, onJoin, onDemo, onSoun
           <Button kind={canContinue ? 'pass' : 'primary'} onClick={onNew}>{canContinue ? 'EMPEZAR DE CERO' : 'NUEVA PARTIDA'}</Button>
           {onJoin && <Button kind="pass" onClick={onJoin}>UNIRME CON UN CÓDIGO</Button>}
           <div className="links">
-            <Button kind="quiet" onClick={onDemo}>Partida de ejemplo</Button>
-            <Button kind="quiet" onClick={onSound}>Ajustes de sonido</Button>
+            <Button kind="quiet" onClick={onHow}>Cómo se juega</Button>
+            <Button kind="quiet" onClick={onSound}>Ajustes</Button>
           </div>
         </div>
       </footer>

@@ -63,6 +63,21 @@ const NET = 'la-urna:conexion';
 export const loadNet = (): SavedNet | null => read<SavedNet>(NET);
 export const saveNet = (n: SavedNet | null): void => write(NET, n);
 
+const DEV = 'la-urna:desarrollador';
+export const loadDev = (): boolean => read<boolean>(DEV) === true;
+export const saveDev = (on: boolean): void => write(DEV, on);
+
+/** Deja este móvil como si nunca hubiera abierto el juego. El modo desarrollador sigue puesto. */
+export function wipeStorage(): void {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('la-urna:') && k !== DEV)
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* nada que borrar */
+  }
+}
+
 export const loadMuted = (): boolean => read<boolean>(MUTED) === true;
 const MUSIC = 'la-urna:musica';
 export const loadMusic = (): boolean => read<boolean>(MUSIC) !== false;

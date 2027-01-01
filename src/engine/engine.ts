@@ -1,10 +1,16 @@
+import { ROUNDS } from './rounds';
 import { SAMPLE_WORDS } from './samples';
 import type { Action, GameState, Player, TeamIndex, Turn, TurnEndReason, Word } from './types';
 
-export const TURN_MS = 60_000;
+/** Duración de un turno en cada ronda (0 a 3). */
+export const turnMs = (round: number): number => ROUNDS[round]!.seconds * 1000;
 export const MAX_WORDS_PER_PLAYER = 5;
 /** Veces que se puede PASAR en cada turno, igual en las cuatro rondas. */
 export const MAX_PASSES = 2;
+/** Quien vacía la urna acertando estas palabras o menos repite al empezar la ronda siguiente. */
+export const SHORT_TURN_WORDS = 3;
+/** También repite si la vacía gastando esta parte del turno o menos (10 s de 30). */
+export const SHORT_TURN_TIME = 1 / 3;
 export const TOTAL_ROUNDS = 4;
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 4;
@@ -32,7 +38,7 @@ export const initialState = (): GameState => ({
   turn: null,
   history: [],
   deadline: null,
-  remaining: TURN_MS,
+  remaining: turnMs(0),
   lastTap: 0,
 });
 
@@ -101,6 +107,23 @@ export function leaders(s: GameState, round?: number): TeamIndex[] {
 export const wordsLeft = (s: GameState): number =>
   s.urn.length + s.aside.length + (s.current ? 1 : 0) + (s.turn?.annulled.length ?? 0);
 
+/**
+ * El turno que cerró la ronda apenas dio para jugar: quedaban muy pocas palabras o duró muy poco.
+ * El primer turno de la ronda no cuenta: tuvo la urna entera para él.
+ */
+export function wasCutShort(t: Turn | undefined): boolean {
+  if (!t || t.endedBy !== 'empty' || t.annulled.length > 0 || t.number === 1) return false;
+  const used = turnMs(t.round) - (t.left ?? 0);
+  return t.hits.length <= SHORT_TURN_WORDS || used <= turnMs(t.round) * SHORT_TURN_TIME;
+}
+
+/** Turno que se compensa al empezar la ronda siguiente, si lo hay. */
+export function compensated(s: GameState): Turn | null {
+  const last = s.history[s.history.length - 1];
+  const between = s.phase === 'roundEnd' || s.phase === 'roundIntro' || s.turn?.number === 1;
+  return between && last && wasCutShort(last) ? last : null;
+}
+
 export const passesLeft = (s: GameState): number => Math.max(0, MAX_PASSES - (s.turn?.passes ?? 0));
 
 /** Hace falta que queden pases y otra palabra a la que pasar. */
@@ -166,27 +189,30 @@ function startRound(s: GameState, round: number, rng: Rng): GameState {
     current: null,
     turn: null,
     deadline: null,
-    remaining: TURN_MS,
+    remaining: turnMs(round),
   };
 }
 
 function prepareTurn(s: GameState): GameState {
   const last = s.history[s.history.length - 1];
-  const team: TeamIndex = last ? (last.team + 1) % s.teams.length : 0;
+  // Si el último de la ronda casi no pudo jugar, empieza él la siguiente.
+  const again = last && wasCutShort(last) ? last : null;
+  const team: TeamIndex = again ? again.team : last ? (last.team + 1) % s.teams.length : 0;
   const mates = teamPlayers(s, team);
-  const played = s.history.filter((t) => t.team === team).length;
+  // Los turnos compensados no gastan el puesto de nadie en la rotación del equipo.
+  const played = s.history.filter((t) => t.team === team && !wasCutShort(t)).length;
   return {
     ...s,
     phase: 'ready',
     current: null,
     aside: [],
     deadline: null,
-    remaining: TURN_MS,
+    remaining: turnMs(s.round),
     turn: {
       round: s.round,
       number: s.history.filter((t) => t.round === s.round).length + 1,
       team,
-      playerId: mates[played % mates.length]?.id ?? '',
+      playerId: again?.playerId ?? mates[played % mates.length]?.id ?? '',
       hits: [],
       annulled: [],
       passes: 0,
@@ -208,7 +234,7 @@ function draw(s: GameState, rng: Rng): GameState {
   return { ...s, urn: rest, aside, current };
 }
 
-function endTurn(s: GameState, reason: TurnEndReason, rng: Rng): GameState {
+function endTurn(s: GameState, reason: TurnEndReason, rng: Rng, left = 0): GameState {
   if (!s.turn) return s;
   const back = [...s.urn, ...s.aside, ...(s.current ? [s.current] : [])];
   return {
@@ -219,7 +245,7 @@ function endTurn(s: GameState, reason: TurnEndReason, rng: Rng): GameState {
     current: null,
     deadline: null,
     remaining: 0,
-    turn: { ...s.turn, endedBy: reason },
+    turn: { ...s.turn, endedBy: reason, left },
   };
 }
 
@@ -344,7 +370,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
 
     case 'START_TURN':
       if (s.phase !== 'ready') return s;
-      return { ...draw(s, rng), phase: 'playing', deadline: a.now + TURN_MS, lastTap: a.now };
+      return { ...draw(s, rng), phase: 'playing', deadline: a.now + turnMs(s.round), lastTap: a.now };
 
     case 'HIT': {
       if (s.phase === 'playing' && a.now >= s.deadline!) return endTurn(s, 'time', rng);
@@ -357,7 +383,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
         turn: { ...s.turn!, hits: [...s.turn!.hits, a.wordId], streak, bestStreak: Math.max(streak, s.turn!.bestStreak ?? 0) },
       };
       const next = draw(hit, rng);
-      return next.current ? next : endTurn(next, 'empty', rng);
+      return next.current ? next : endTurn(next, 'empty', rng, s.deadline! - a.now);
     }
 
     case 'PASS': {
@@ -382,7 +408,7 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
       if (s.phase !== 'playing') return s;
       const remaining = s.deadline! - a.now;
       if (remaining <= 0) return endTurn(s, 'time', rng);
-      return { ...s, phase: 'paused', deadline: null, remaining: Math.min(remaining, TURN_MS) };
+      return { ...s, phase: 'paused', deadline: null, remaining: Math.min(remaining, turnMs(s.round)) };
     }
 
     case 'RESUME':
@@ -489,7 +515,8 @@ export function reduce(s: GameState, a: Action, rng: Rng = Math.random): GameSta
  * con el tiempo que quedaba al guardarse, para no perder segundos ni enseñar la palabra.
  */
 export function restore(saved: GameState, savedAt: number, rng: Rng = Math.random): GameState {
-  const s = { ...saved, writerOpen: false, lastTap: 0 };
+  // Una partida guardada cuando los turnos eran más largos se adapta a la duración actual.
+  const s = { ...saved, writerOpen: false, lastTap: 0, remaining: Math.min(saved.remaining, turnMs(saved.round)) };
   return s.phase === 'playing' ? reduce(s, { type: 'PAUSE', now: savedAt }, rng) : s;
 }
 

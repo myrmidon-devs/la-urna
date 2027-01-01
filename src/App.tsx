@@ -1,27 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
+import { Developer } from './components/Developer';
 import { Rules } from './components/Rules';
 import { Button, Dialog, ResetContext, SettingsContext } from './components/ui';
-import { checkPlayers, isSetup, recommendedWords } from './engine/engine';
+import { checkPlayers, initialState, isSetup, recommendedWords } from './engine/engine';
 import { ROUNDS } from './engine/rounds';
 import { SAMPLE_PLAYERS, SAMPLE_TEAMS } from './engine/samples';
 import type { Phase } from './engine/types';
 import { SoundSettings } from './components/SoundSettings';
-import { sounds } from './lib/audio';
-import { setMood } from './lib/music';
+import { setMuted, sounds } from './lib/audio';
+import { playIntro } from './lib/intro';
+import { setMood, setMusicOn } from './lib/music';
 import { useGhostTapGuard, useWakeLock } from './lib/hooks';
-import { clearDrafts } from './lib/storage';
-import { dispatch, gameNow, getState, useGame } from './lib/store';
+import { clearDrafts, wipeStorage } from './lib/storage';
+import { dispatch, gameNow, getState, replaceState, useGame } from './lib/store';
 import { isGiver, leaveGame, useNet } from './net/session';
 import { canPlayOnline, cleanCode, CODE_LENGTH } from './net/transport';
 import { Enter, HowToPlay, Joining, Lobby, OnlineWords } from './screens/Online';
 import { Paused, Playing, Ready, RoundIntro, TurnEnd } from './screens/Play';
 import { Final, RoundEnd } from './screens/Results';
 import { Players, Summary, Teams, Words } from './screens/Setup';
+import { Tutorial } from './screens/Tutorial';
 import { Welcome } from './screens/Welcome';
 
 type Modal = 'menu' | 'rules' | 'replace' | 'leave' | 'sound' | null;
 /** Pantallas previas a la partida, que no dependen del motor. */
-type Panel = 'home' | 'mode' | 'host' | 'join' | null;
+type Panel = 'home' | 'how' | 'mode' | 'host' | 'join' | null;
 
 /** Enlace de invitación: la dirección acaba en #CÓDIGO. */
 const invited = (): string => {
@@ -59,6 +62,7 @@ export function App() {
   const atHome = panel === 'home';
   // Cambia con cada partida nueva para que ninguna pantalla conserve datos de la anterior.
   const [game, setGame] = useState(0);
+  const [intro, setIntro] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
   const [pending, setPending] = useState<() => void>(() => startNew);
 
@@ -77,7 +81,7 @@ export function App() {
   // Música: tranquila entre turnos y con más ritmo durante el juego. En la ronda de sonidos
   // y en pausa se calla. En línea solo suena en un móvil, para que no se pisen.
   const inTurn = panel === null && s.phase === 'playing';
-  const quiet = guest || (panel === null && (s.phase === 'paused' || (inTurn && ROUNDS[s.round]!.icon === 'sound')));
+  const quiet = intro || guest || (panel === null && (s.phase === 'paused' || (inTurn && ROUNDS[s.round]!.icon === 'sound')));
   useEffect(() => {
     setMood(quiet ? null : inTurn ? 'play' : 'calm', inTurn ? s.deadline : null);
   }, [quiet, inTurn, s.deadline]);
@@ -99,6 +103,19 @@ export function App() {
     else if (passes > b.passes) sounds.pass();
   }, [s.phase, hits, passes, s.turn?.endedBy, s.turn?.streak]);
 
+  /** Modo desarrollador: lo mismo que ve alguien que abre el juego por primera vez. */
+  const freshStart = () => {
+    leaveGame();
+    setMuted(false);
+    setMusicOn(true);
+    wipeStorage();
+    replaceState(initialState());
+    setGame((n) => n + 1);
+    setPanel(null);
+    close();
+    setIntro(true);
+    void playIntro().then(() => setIntro(false));
+  };
   const openSound = () => setModal('sound');
   const openMenu = () => {
     dispatch({ type: 'PAUSE', now: gameNow() });
@@ -123,7 +140,7 @@ export function App() {
     dispatch({ type: 'PAUSE', now: gameNow() });
     begin(startNew);
   };
-  const newGame = () => begin(() => { startNew(); if (canPlayOnline()) setPanel('mode'); });
+  const newGame = () => begin(() => { startNew(); setPanel('mode'); });
   const leave = () => {
     leaveGame();
     setGame((n) => n + 1);
@@ -138,6 +155,7 @@ export function App() {
   };
 
   const screen = () => {
+    if (panel === 'how') return <Tutorial onClose={() => setPanel('home')} onPlay={newGame} />;
     if (panel === 'mode')
       return <HowToPlay onBack={() => { dispatch({ type: 'BACK' }); setPanel(null); }} onOne={() => setPanel(null)} onMany={() => setPanel('host')} />;
     if (panel === 'host') return <Enter mode="host" onBack={() => setPanel('mode')} onDone={() => setPanel(null)} />;
@@ -151,7 +169,7 @@ export function App() {
           onContinue={() => setAtHome(false)}
           onNew={newGame}
           onJoin={canPlayOnline() ? () => begin(() => { startNew(); dispatch({ type: 'BACK' }); setPanel('join'); }) : undefined}
-          onDemo={() => begin(startDemo)}
+          onHow={() => setPanel('how')}
           onSound={() => setModal('sound')}
         />
       );
@@ -193,8 +211,9 @@ export function App() {
         </Dialog>
       )}
       {modal === 'sound' && (
-        <Dialog title="Ajustes de sonido" onClose={close}>
+        <Dialog title="Ajustes" onClose={close}>
           <SoundSettings />
+          <Developer onFreshStart={freshStart} onDemo={() => begin(startDemo)} />
           <Button onClick={close}>HECHO</Button>
         </Dialog>
       )}

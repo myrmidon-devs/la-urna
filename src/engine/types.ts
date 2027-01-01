@@ -42,6 +42,8 @@ export interface Turn {
   streak?: number;
   bestStreak?: number;
   endedBy: TurnEndReason | null;
+  /** Milisegundos que sobraban al vaciarse la urna. Opcional por las partidas antiguas. */
+  left?: number;
 }
 
 export interface GameState {

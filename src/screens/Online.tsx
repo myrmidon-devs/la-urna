@@ -8,23 +8,31 @@ import type { GameState } from '../engine/types';
 import { useDraft } from '../lib/hooks';
 import { dispatch } from '../lib/store';
 import { AWAY_MS, hostGame, isHost, joinGame, type Net, type Problem, useNet } from '../net/session';
-import { cleanCode, CODE_LENGTH } from '../net/transport';
+import { canPlayOnline, cleanCode, CODE_LENGTH, WEB } from '../net/transport';
 import { hostName, Waiting } from './Play';
 import { Amount, MESSAGES, NUMBERS, ORDINALS, useAmount } from './Setup';
 
 /** Nueva partida: un móvil para todos o cada uno con el suyo. */
 export function HowToPlay({ onOne, onMany, onBack }: { onOne: () => void; onMany: () => void; onBack: () => void }) {
+  const many = (
+    <>
+      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" /></svg>
+      <span>
+        <strong>Cada uno con el suyo</strong>
+        {canPlayOnline() ? 'Creas la partida y los demás entran con un código.' : 'Con un código. Se juega en la web: toca para abrirla.'}
+      </span>
+    </>
+  );
   return (
     <Screen top={<Back onBack={onBack} />}>
-      <Title>¿Con cuántos móviles?</Title>
+      <Title>¿Cómo vais a jugar?</Title>
       <button type="button" className="mode t0" onClick={onOne}>
         <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M19 4h22a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5zM26 48h8" /></svg>
-        <span><strong>Con uno solo</strong>Os lo vais pasando. No hace falta conexión.</span>
+        <span><strong>Con un solo móvil</strong>Os lo vais pasando. No hace falta conexión.</span>
       </button>
-      <button type="button" className="mode t1" onClick={onMany}>
-        <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" /></svg>
-        <span><strong>Cada uno con el suyo</strong>Creas la partida y los demás entran con un código.</span>
-      </button>
+      {canPlayOnline()
+        ? <button type="button" className="mode t1" onClick={onMany}>{many}</button>
+        : <a className="mode t1" href={WEB} target="_blank" rel="noopener">{many}</a>}
     </Screen>
   );
 }
