@@ -3,6 +3,7 @@ import { CountUp } from '../components/CountUp';
 import { RoundArt } from '../components/RoundArt';
 import { Rules } from '../components/Rules';
 import { ScoreBar } from '../components/ScoreBar';
+import { join, matesOf, MyTeam, Squads } from '../components/Squads';
 import { Button, ResetContext, Screen, Title } from '../components/ui';
 import { canPass, compensated, MAX_PASSES, passesLeft, playerName, turnPoints, turnMs, wordsLeft, wordText } from '../engine/engine';
 import { ROUNDS } from '../engine/rounds';
@@ -111,6 +112,7 @@ export function Ready({ s, onMenu }: Props) {
   const { rival, tone } = useSide(s);
   const mine = isGiver(s);
   const giver = playerName(s, t.playerId);
+  const mates = matesOf(s, t.playerId);
   return (
     <Screen
       tone={tone}
@@ -139,19 +141,21 @@ export function Ready({ s, onMenu }: Props) {
         <>
           <Eyes />
           <RivalCard team={t.team}>
-            <p className="lead">Le toca a</p>
+            <p className="lead">Ahora adivina</p>
             <Title>{s.teams[t.team]}</Title>
             <p className="lead">Da las pistas <strong>{giver}</strong></p>
+            <p>{mates.length === 1 ? 'Adivina' : 'Adivinan'} {join(mates)}</p>
           </RivalCard>
         </>
       ) : (
         <>
-          <p className="lead">{net ? 'Os toca' : 'Le toca a'}</p>
+          <p className="lead">{net ? 'Os toca' : 'Ahora adivina'}</p>
           <Title>{s.teams[t.team]}</Title>
           <Clock ms={turnMs(s.round)} total={turnMs(s.round)} />
           <p className="lead">{net && mine ? <strong>Tú das las pistas</strong> : <>Da las pistas <strong>{giver}</strong></>}</p>
         </>
       )}
+      {net ? <MyTeam s={s} me={net.me} /> : <Squads s={s} />}
       <p className="hint center">
         {compensated(s) && 'Repite turno porque el anterior fue muy corto. '}
         {ROUNDS[s.round]!.name}. {wordsLeft(s) === 1 ? 'Queda' : 'Quedan'} {words(wordsLeft(s))} en la urna.
@@ -162,6 +166,7 @@ export function Ready({ s, onMenu }: Props) {
 
 /** Durante un turno, lo que ven los móviles que no tienen la palabra. */
 function Watching({ s, onMenu }: Props) {
+  const net = useNet();
   const t = s.turn!;
   const { rival, tone } = useSide(s);
   const giver = playerName(s, t.playerId);
@@ -194,6 +199,7 @@ function Watching({ s, onMenu }: Props) {
             ? 'Quedaos con las palabras: vuelven a salir en la próxima ronda.'
             : 'Última ronda: vigilad que no hagan trampas.'}
         </p>
+        {net && <MyTeam s={s} me={net.me} />}
         <p className="hint center">{round}</p>
       </Screen>
     );

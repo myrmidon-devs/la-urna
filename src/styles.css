@@ -278,6 +278,20 @@ a.mode { text-decoration: none; }
 @keyframes look { 0%, 30% { transform: translate(-13px, 2px); } 45%, 80% { transform: translate(13px, 2px); } 95%, 100% { transform: translate(-13px, 2px); } }
 .watching .lead { text-wrap: balance; }
 
+/* Quién va con quién */
+.squads { display: grid; gap: 8px; width: 100%; list-style: none; text-align: left; }
+.squads[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.squads li { background: var(--team); color: var(--ink); border-radius: 12px; border: 3px solid var(--ink); padding: 7px 11px; line-height: 1.25; overflow-wrap: anywhere; }
+.squads strong { display: block; font-weight: 900; }
+.my-team { background: var(--paper); color: var(--ink); border-radius: 12px; padding: 10px 14px; width: 100%; line-height: 1.3; overflow-wrap: anywhere; }
+.my-team strong { font-weight: 900; }
+.my-team span { display: block; }
+.ready .clock:has(~ .squads) { width: min(112px, 15vh); }
+.ready .clock:has(~ .squads) b { font-size: min(46px, 6.2vh); }
+.ready .clock:has(~ .my-team) { width: min(170px, 24vh); }
+.ready .clock:has(~ .my-team) b { font-size: min(70px, 10vh); }
+@media (max-height: 600px) { .ready:has(.squads) .body { padding-block: 8px; } .ready:has(.squads) .column { gap: 8px; } }
+
 /* Resultados */
 /* Los números nunca se encogen: si no caben junto al texto, el texto baja de línea. */
 .points { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }

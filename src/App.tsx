@@ -6,6 +6,7 @@ import { checkPlayers, initialState, isSetup, recommendedWords } from './engine/
 import { ROUNDS } from './engine/rounds';
 import { SAMPLE_PLAYERS, SAMPLE_TEAMS } from './engine/samples';
 import type { Phase } from './engine/types';
+import { Squads } from './components/Squads';
 import { SoundSettings } from './components/SoundSettings';
 import { setMuted, sounds } from './lib/audio';
 import { playIntro } from './lib/intro';
@@ -204,6 +205,7 @@ export function App() {
       {modal === 'menu' && !isSetup(s) && (
         <Dialog title={net ? `Partida ${net.code}` : 'Partida en pausa'} onClose={close}>
           <Button onClick={close}>SEGUIR JUGANDO</Button>
+          <Squads s={s} />
           <SoundSettings />
           <Button kind="pass" onClick={() => setModal('rules')}>Reglas de la ronda</Button>
           <Button kind="pass" onClick={askReset}>{guest ? 'Salir de la partida' : 'Empezar de cero'}</Button>

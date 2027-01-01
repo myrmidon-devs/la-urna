@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { CountUp } from '../components/CountUp';
 import { ScoreBar } from '../components/ScoreBar';
+import { join } from '../components/Squads';
 import { Button, Screen, Title } from '../components/ui';
 import { Urn } from '../components/Urn';
 import { compensated, leaders, playerName, score, SHORT_TURN_WORDS, TOTAL_ROUNDS, turnPoints } from '../engine/engine';
@@ -42,8 +43,6 @@ function Totals({ s }: { s: GameState }) {
     </div>
   );
 }
-
-const join = (names: string[]) => new Intl.ListFormat('es').format(names);
 
 export function RoundEnd({ s, onMenu }: { s: GameState; onMenu: () => void }) {
   const top = leaders(s, s.round);
