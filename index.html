@@ -289,6 +289,20 @@ a.mode { text-decoration: none; }
 @keyframes look { 0%, 30% { transform: translate(-13px, 2px); } 45%, 80% { transform: translate(13px, 2px); } 95%, 100% { transform: translate(-13px, 2px); } }
 .watching .lead { text-wrap: balance; }
 
+/* Quién va con quién */
+.squads { display: grid; gap: 8px; width: 100%; list-style: none; text-align: left; }
+.squads[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.squads li { background: var(--team); color: var(--ink); border-radius: 12px; border: 3px solid var(--ink); padding: 7px 11px; line-height: 1.25; overflow-wrap: anywhere; }
+.squads strong { display: block; font-weight: 900; }
+.my-team { background: var(--paper); color: var(--ink); border-radius: 12px; padding: 10px 14px; width: 100%; line-height: 1.3; overflow-wrap: anywhere; }
+.my-team strong { font-weight: 900; }
+.my-team span { display: block; }
+.ready .clock:has(~ .squads) { width: min(112px, 15vh); }
+.ready .clock:has(~ .squads) b { font-size: min(46px, 6.2vh); }
+.ready .clock:has(~ .my-team) { width: min(170px, 24vh); }
+.ready .clock:has(~ .my-team) b { font-size: min(70px, 10vh); }
+@media (max-height: 600px) { .ready:has(.squads) .body { padding-block: 8px; } .ready:has(.squads) .column { gap: 8px; } }
+
 /* Resultados */
 /* Los números nunca se encogen: si no caben junto al texto, el texto baja de línea. */
 .points { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -14320,7 +14334,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "version", onClick: () => !on2 && ++taps.current >= TAPS && toggle(true), children: [
         "Versión ",
-        "1.7"
+        "1.8"
       ] })
     ] });
   }
@@ -14363,6 +14377,36 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             " no."
           ] })
         ] })
+      ] })
+    ] });
+  }
+
+  // src/components/Squads.tsx
+  var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+  var join = (names) => new Intl.ListFormat("es").format(names);
+  var matesOf = (s, playerId) => {
+    const team = s.players.find((p) => p.id === playerId)?.team ?? 0;
+    return teamPlayers(s, team).filter((p) => p.id !== playerId).map((p) => p.name);
+  };
+  function Squads({ s }) {
+    const now = s.turn?.team;
+    const order = s.teams.map((_, t) => t).sort((x, y) => Number(y === now) - Number(x === now));
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "squads", "data-many": s.teams.length > 2 || void 0, children: order.map((t) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { className: `t${t}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: s.teams[t] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: join(teamPlayers(s, t).map((p) => p.name)) })
+    ] }, t)) });
+  }
+  function MyTeam({ s, me }) {
+    const team = s.players.find((p) => p.id === me)?.team;
+    if (team === void 0) return null;
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "my-team", children: [
+      playerName(s, me),
+      ", tu equipo es ",
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("strong", { children: s.teams[team] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+        "Vas con ",
+        join(matesOf(s, me)),
+        "."
       ] })
     ] });
   }
@@ -14495,11 +14539,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
 
   // src/components/SoundSettings.tsx
-  var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
   function Switch({ label, on: on2, onChange }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", role: "switch", "aria-checked": on2, className: "switch", onClick: () => onChange(!on2), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("i", { "aria-hidden": "true" })
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { type: "button", role: "switch", "aria-checked": on2, className: "switch", onClick: () => onChange(!on2), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("i", { "aria-hidden": "true" })
     ] });
   }
   function SoundSettings() {
@@ -14512,17 +14556,17 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       setMuted(!on2);
       setEffects(on2);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "sound", children: [
-      host ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "sound", children: [
+      host ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { children: [
         "La música suena solo en el móvil de ",
         host,
         ", para que no se mezcle."
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Switch, { label: "Música de ambiente", on: music, onChange: (on2) => {
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Switch, { label: "Música de ambiente", on: music, onChange: (on2) => {
         setMusicOn(on2);
         setMusic(on2);
       } }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Switch, { label: "Efectos y alarma", on: effects, onChange: change }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Button, { kind: "quiet", onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Switch, { label: "Efectos y alarma", on: effects, onChange: change }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Button, { kind: "quiet", onClick: () => {
         change(true);
         sounds.test();
       }, children: "Probar la alarma" })
@@ -14897,7 +14941,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   var import_react9 = __toESM(require_react(), 1);
 
   // src/components/Urn.tsx
-  var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
   var SLIPS = [
     { x: 142, r: -11, h: 74, c: "#fffaf2" },
     { x: 178, r: 11, h: 70, c: "#ffd23f" },
@@ -14906,35 +14950,35 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     { x: 193, r: 19, h: 52, c: "#fffaf2" }
   ];
   function Urn({ slips = 5, className = "" }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("svg", { className: `urn ${className}`, viewBox: "0 -14 320 314", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("defs", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("clipPath", { id: "urn-body", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M98 108C58 128 42 168 50 210c9 46 55 74 110 74s101-28 110-74c8-42-8-82-48-102z" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("clipPath", { id: "urn-mouth", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M0-60h320V74H0z" }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("svg", { className: `urn ${className}`, viewBox: "0 -14 320 314", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("defs", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("clipPath", { id: "urn-body", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M98 108C58 128 42 168 50 210c9 46 55 74 110 74s101-28 110-74c8-42-8-82-48-102z" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("clipPath", { id: "urn-mouth", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M0-60h320V74H0z" }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ellipse", { cx: "172", cy: "292", rx: "112", ry: "8", fill: "#2b0719", opacity: ".35" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("g", { clipPath: "url(#urn-mouth)", children: SLIPS.slice(0, slips).map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("g", { className: "slip-in", transform: `translate(${s.x} 76) rotate(${s.r})`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "-18", y: -s.h, width: "36", height: s.h + 14, rx: "3", fill: s.c }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: `M9 ${-s.h}h9v${s.h + 14}H9z`, fill: "#2b0719", opacity: ".1" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: `M-10 ${-s.h + 14}h20M-10 ${-s.h + 24}h12`, stroke: "#2b0719", strokeWidth: "4", strokeLinecap: "round" })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ellipse", { cx: "172", cy: "292", rx: "112", ry: "8", fill: "#2b0719", opacity: ".35" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("g", { clipPath: "url(#urn-mouth)", children: SLIPS.slice(0, slips).map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("g", { className: "slip-in", transform: `translate(${s.x} 76) rotate(${s.r})`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "-18", y: -s.h, width: "36", height: s.h + 14, rx: "3", fill: s.c }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: `M9 ${-s.h}h9v${s.h + 14}H9z`, fill: "#2b0719", opacity: ".1" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: `M-10 ${-s.h + 14}h20M-10 ${-s.h + 24}h12`, stroke: "#2b0719", strokeWidth: "4", strokeLinecap: "round" })
       ] }, i)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("g", { fill: "none", strokeLinecap: "round", strokeWidth: "17", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M106 98C48 78 14 128 58 172", stroke: "#ff7d5c" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M214 98c58-20 92 30 48 74", stroke: "#c93a27" })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("g", { fill: "none", strokeLinecap: "round", strokeWidth: "17", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M106 98C48 78 14 128 58 172", stroke: "#ff7d5c" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M214 98c58-20 92 30 48 74", stroke: "#c93a27" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M116 276h88l12 20H104z", fill: "#c93a27" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M108 74h104c-6 14-4 26 12 38H96c16-12 18-24 12-38z", fill: "#f04f35" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M176 74h36c-6 14-4 26 12 38h-36c-8-12-12-24-12-38z", fill: "#c93a27" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("g", { clipPath: "url(#urn-body)", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M40 100h240v190H40z", fill: "#ff5b3e" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M40 142h240v66H40z", fill: "#ffd23f" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M20 208l24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52z", fill: "#47102f" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M40 134h240v8H40zM40 208h240v8H40z", fill: "#fffaf2" }),
-        [72, 116, 160, 204, 248].map((x) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("circle", { cx: x, cy: "238", r: "9", fill: "#58b7ff" }, x)),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M214 96c34 60 18 142-46 194h122V96z", fill: "#2b0719", opacity: ".22" }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M84 126c-22 24-28 58-20 92", fill: "none", stroke: "#fffaf2", strokeWidth: "9", strokeLinecap: "round", opacity: ".6" })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M116 276h88l12 20H104z", fill: "#c93a27" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M108 74h104c-6 14-4 26 12 38H96c16-12 18-24 12-38z", fill: "#f04f35" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M176 74h36c-6 14-4 26 12 38h-36c-8-12-12-24-12-38z", fill: "#c93a27" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("g", { clipPath: "url(#urn-body)", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M40 100h240v190H40z", fill: "#ff5b3e" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M40 142h240v66H40z", fill: "#ffd23f" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M20 208l24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52 24-52 24 52z", fill: "#47102f" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M40 134h240v8H40zM40 208h240v8H40z", fill: "#fffaf2" }),
+        [72, 116, 160, 204, 248].map((x) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("circle", { cx: x, cy: "238", r: "9", fill: "#58b7ff" }, x)),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M214 96c34 60 18 142-46 194h122V96z", fill: "#2b0719", opacity: ".22" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M84 126c-22 24-28 58-20 92", fill: "none", stroke: "#fffaf2", strokeWidth: "9", strokeLinecap: "round", opacity: ".6" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "94", y: "62", width: "132", height: "20", rx: "10", fill: "#ff7d5c" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M176 62h40a10 10 0 0 1 0 20h-40z", fill: "#d9442f" })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "94", y: "62", width: "132", height: "20", rx: "10", fill: "#ff7d5c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: "M176 62h40a10 10 0 0 1 0 20h-40z", fill: "#d9442f" })
     ] });
   }
 
@@ -14942,63 +14986,63 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   var import_react7 = __toESM(require_react(), 1);
 
   // src/components/CountUp.tsx
-  var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
-  var CountUp = ({ to }) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_jsx_runtime6.Fragment, { children: useCountUp(to) });
+  var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+  var CountUp = ({ to }) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_jsx_runtime7.Fragment, { children: useCountUp(to) });
 
   // src/components/RoundArt.tsx
-  var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
   var INK = "#2b0719";
   var PAPER = "#fffaf2";
   var ART = {
-    talk: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M96 40h76a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-8l4 24-30-24H96a18 18 0 0 1-18-18V58a18 18 0 0 1 18-18z", fill: "#ff5b3e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M32 14h92a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20H70l-32 28 4-28H32a20 20 0 0 1-20-20V34a20 20 0 0 1 20-20z", fill: PAPER }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M36 42h82M36 58h66M36 74h40", stroke: INK, strokeWidth: "7", strokeLinecap: "round" })
+    talk: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M96 40h76a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-8l4 24-30-24H96a18 18 0 0 1-18-18V58a18 18 0 0 1 18-18z", fill: "#ff5b3e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M32 14h92a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20H70l-32 28 4-28H32a20 20 0 0 1-20-20V34a20 20 0 0 1 20-20z", fill: PAPER }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M36 42h82M36 58h66M36 74h40", stroke: INK, strokeWidth: "7", strokeLinecap: "round" })
     ] }),
-    one: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M26 44l128-22 14 82-128 22z", fill: INK, opacity: ".2" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M30 26h140v86H30z", fill: PAPER }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M150 26h20v86h-20z", fill: INK, opacity: ".1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M82 50l20-11h9v60H95V57l-13 6z", fill: INK }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M48 126h104", stroke: "#ff5b3e", strokeWidth: "9", strokeLinecap: "round" })
+    one: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M26 44l128-22 14 82-128 22z", fill: INK, opacity: ".2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M30 26h140v86H30z", fill: PAPER }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M150 26h20v86h-20z", fill: INK, opacity: ".1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M82 50l20-11h9v60H95V57l-13 6z", fill: INK }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M48 126h104", stroke: "#ff5b3e", strokeWidth: "9", strokeLinecap: "round" })
     ] }),
-    mime: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M66 140v-26C52 100 44 86 40 72c-3-11 11-15 16-6l12 18V28c0-13 18-13 18 0v34-46c0-13 18-13 18 0v46-40c0-13 18-13 18 0v44-26c0-12 17-12 17 0v44c0 18-7 28-13 34v22z", fill: PAPER }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M126 140v-22c6-6 13-16 13-34V40c0-6-4-9-8-9 5 32 4 70-20 109z", fill: INK, opacity: ".12" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M60 128h72v18H60z", fill: "#ff5b3e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M22 34 12 22M20 56H4M168 34l10-12M170 56h16", stroke: INK, strokeWidth: "7", strokeLinecap: "round" })
+    mime: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M66 140v-26C52 100 44 86 40 72c-3-11 11-15 16-6l12 18V28c0-13 18-13 18 0v34-46c0-13 18-13 18 0v46-40c0-13 18-13 18 0v44-26c0-12 17-12 17 0v44c0 18-7 28-13 34v22z", fill: PAPER }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M126 140v-22c6-6 13-16 13-34V40c0-6-4-9-8-9 5 32 4 70-20 109z", fill: INK, opacity: ".12" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M60 128h72v18H60z", fill: "#ff5b3e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M22 34 12 22M20 56H4M168 34l10-12M170 56h16", stroke: INK, strokeWidth: "7", strokeLinecap: "round" })
     ] }),
-    sound: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M20 54h28l44-36v108L48 90H20a8 8 0 0 1-8-8V62a8 8 0 0 1 8-8z", fill: PAPER }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M72 34l20-16v108l-20-16z", fill: "#ff5b3e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: "M112 50c12 12 12 32 0 44M132 34c22 22 22 54 0 76M152 18c32 32 32 76 0 108", fill: "none", stroke: INK, strokeWidth: "9", strokeLinecap: "round" })
+    sound: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M20 54h28l44-36v108L48 90H20a8 8 0 0 1-8-8V62a8 8 0 0 1 8-8z", fill: PAPER }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M72 34l20-16v108l-20-16z", fill: "#ff5b3e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M112 50c12 12 12 32 0 44M132 34c22 22 22 54 0 76M152 18c32 32 32 76 0 108", fill: "none", stroke: INK, strokeWidth: "9", strokeLinecap: "round" })
     ] })
   };
-  var RoundArt = ({ icon }) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("svg", { className: "round-art", viewBox: "0 0 200 150", "aria-hidden": "true", children: ART[icon] });
+  var RoundArt = ({ icon }) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("svg", { className: "round-art", viewBox: "0 0 200 150", "aria-hidden": "true", children: ART[icon] });
 
   // src/components/ScoreBar.tsx
-  var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   function ScoreBar({ s, seconds, bump = 0, onMenu }) {
     const left = seconds ?? Math.ceil(s.remaining / 1e3);
-    return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("header", { className: "scorebar", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "teams", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "pills", "data-n": s.teams.length, children: s.teams.map((name, t) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: `team t${t} ${s.turn?.team === t ? "active" : ""}`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: name }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("b", { className: bump && s.turn?.team === t ? "bump" : "", children: score(s, t) }, bump)
+    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("header", { className: "scorebar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "teams", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "pills", "data-n": s.teams.length, children: s.teams.map((name, t) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `team t${t} ${s.turn?.team === t ? "active" : ""}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: name }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { className: bump && s.turn?.team === t ? "bump" : "", children: score(s, t) }, bump)
         ] }, t)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Button, { kind: "icon", "aria-label": "Menú de la partida", onClick: onMenu, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M4 7h16M4 12h16M4 17h16" }) }) })
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { kind: "icon", "aria-label": "Menú de la partida", onClick: onMenu, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M4 7h16M4 12h16M4 17h16" }) }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
           "Ronda ",
           s.round + 1,
           " de 4"
         ] }),
-        s.turn && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+        s.turn && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
           "Turno ",
           s.turn.number
         ] }),
-        s.turn && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+        s.turn && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
           left,
           " s"
         ] })
@@ -15007,10 +15051,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
 
   // src/screens/Play.tsx
-  var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var next2 = () => dispatch({ type: "NEXT" });
   var words = (n) => `${n} ${n === 1 ? "palabra" : "palabras"}`;
-  var Waiting = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "waiting", role: "status", children });
+  var Waiting = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "waiting", role: "status", children });
   var hostName = (s) => playerName(s, s.hostId ?? "");
   function useSide(s) {
     const net2 = useNet();
@@ -15018,51 +15062,51 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const mine = net2 ? s.players.find((p) => p.id === net2.me)?.team ?? playing : playing;
     return { rival: mine !== playing, tone: `t${mine}` };
   }
-  var Eyes = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { className: "eyes", viewBox: "0 0 160 80", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "44", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "116", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { className: "pupils", fill: "#2b0719", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "44", cy: "42", r: "16" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "116", cy: "42", r: "16" })
+  var Eyes = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("svg", { className: "eyes", viewBox: "0 0 160 80", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ellipse", { cx: "44", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ellipse", { cx: "116", cy: "40", rx: "36", ry: "38", fill: "#fffaf2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("g", { className: "pupils", fill: "#2b0719", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "44", cy: "42", r: "16" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "116", cy: "42", r: "16" })
     ] })
   ] });
-  var RivalCard = ({ team, children }) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: `rival-card t${team}`, children });
+  var RivalCard = ({ team, children }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: `rival-card t${team}`, children });
   function ChangeGiver({ s }) {
     const net2 = useNet();
     if (net2?.role !== "host") return null;
     const id = s.turn.playerId;
     const away = id !== net2.me && Date.now() - (net2.seen[id] ?? 0) > AWAY_MS;
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-      away && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "error", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+      away && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "error", children: [
         "El móvil de ",
         playerName(s, id),
         " no responde."
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { kind: "quiet", onClick: () => dispatch({ type: "CHANGE_GIVER" }), children: "Que dé las pistas otra persona" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: "quiet", onClick: () => dispatch({ type: "CHANGE_GIVER" }), children: "Que dé las pistas otra persona" })
     ] });
   }
   function RoundIntro({ s, onMenu }) {
     const r = ROUNDS[s.round];
     const block = (0, import_react7.useRef)(null);
     useFitScreen(block);
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       Screen,
       {
         tone: `r${s.round}`,
         className: "round-intro",
-        top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
-        footer: isHost() ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "ROUND_READY" }), children: "ENTENDIDO" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Waiting, { children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, onMenu }),
+        footer: isHost() ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "ROUND_READY" }), children: "ENTENDIDO" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Waiting, { children: [
           hostName(s),
           " empieza la ronda cuando estéis listos."
         ] }),
-        children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { ref: block, className: "round-block", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "round-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: r.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RoundArt, { icon: r.icon })
+        children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { ref: block, className: "round-block", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "round-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: r.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RoundArt, { icon: r.icon })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "goal", children: r.goal }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Rules, { r }),
-          s.round > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "goal", children: r.goal }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Rules, { r }),
+          s.round > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint", children: [
             "Han vuelto las ",
             words(s.words.length),
             " de siempre, mezcladas de nuevo."
@@ -15074,12 +15118,12 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   function Clock({ ms, total }) {
     const seconds = Math.ceil(ms / 1e3);
     const length = 2 * Math.PI * 52;
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `clock ${ms > 0 && seconds <= 10 ? "hurry" : ""}`, role: "timer", "aria-label": `${seconds} segundos`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "track" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "fill", strokeDasharray: length, strokeDashoffset: length * (1 - ms / total) })
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: `clock ${ms > 0 && seconds <= 10 ? "hurry" : ""}`, role: "timer", "aria-label": `${seconds} segundos`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "track" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "60", cy: "60", r: "52", className: "fill", strokeDasharray: length, strokeDashoffset: length * (1 - ms / total) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: seconds })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: seconds })
     ] });
   }
   function Ready({ s, onMenu }) {
@@ -15088,14 +15132,15 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const { rival, tone: tone2 } = useSide(s);
     const mine = isGiver(s);
     const giver = playerName(s, t.playerId);
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    const mates = matesOf(s, t.playerId);
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
       Screen,
       {
         tone: tone2,
         className: "ready",
-        top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-          mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, onMenu }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+          mine ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
             Button,
             {
               className: "dark",
@@ -15105,34 +15150,40 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               },
               children: "COMENZAR TURNO"
             }
-          ) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Waiting, { children: [
+          ) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Waiting, { children: [
             "Esperando a que ",
             giver,
             " empiece."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ChangeGiver, { s })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChangeGiver, { s })
         ] }),
         children: [
-          rival ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Eyes, {}),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(RivalCard, { team: t.team, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: "Le toca a" }),
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "lead", children: [
+          rival ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Eyes, {}),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(RivalCard, { team: t.team, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "lead", children: "Ahora adivina" }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: s.teams[t.team] }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "lead", children: [
                 "Da las pistas ",
-                /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
+                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: giver })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+                mates.length === 1 ? "Adivina" : "Adivinan",
+                " ",
+                join(mates)
               ] })
             ] })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 ? "Os toca" : "Le toca a" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: s.teams[t.team] }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: turnMs(s.round), total: turnMs(s.round) }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: net2 && mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: "Tú das las pistas" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "lead", children: net2 ? "Os toca" : "Ahora adivina" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: s.teams[t.team] }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock, { ms: turnMs(s.round), total: turnMs(s.round) }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "lead", children: net2 && mine ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: "Tú das las pistas" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
               "Da las pistas ",
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: giver })
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: giver })
             ] }) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
+          net2 ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MyTeam, { s, me: net2.me }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Squads, { s }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint center", children: [
             compensated(s) && "Repite turno porque el anterior fue muy corto. ",
             ROUNDS[s.round].name,
             ". ",
@@ -15146,44 +15197,46 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     );
   }
   function Watching({ s, onMenu }) {
+    const net2 = useNet();
     const t = s.turn;
     const { rival, tone: tone2 } = useSide(s);
     const giver = playerName(s, t.playerId);
     const ms = useTimeLeft(s.deadline, (now) => dispatch({ type: "TICK", now }));
     const seconds = Math.ceil(ms / 1e3);
-    const top = /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, seconds, onMenu });
+    const top = /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, seconds, onMenu });
     const round = ROUNDS[s.round].name;
-    const tallies = /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "tallies", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
+    const tallies = /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "tallies", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
     ] });
     if (rival)
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Screen, { tone: tone2, className: "ready watching", top, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Eyes, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "Estad atentos" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RivalCard, { team: t.team, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "now", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: s.teams[t.team] }),
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Screen, { tone: tone2, className: "ready watching", top, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Eyes, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: "Estad atentos" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RivalCard, { team: t.team, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "now", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: s.teams[t.team] }),
               giver,
               " da las pistas"
             ] }),
             tallies
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock, { ms, total: turnMs(s.round) })
         ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: s.round + 1 < ROUNDS.length ? "Quedaos con las palabras: vuelven a salir en la próxima ronda." : "Última ronda: vigilad que no hagan trampas." }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "hint center", children: round })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "lead", children: s.round + 1 < ROUNDS.length ? "Quedaos con las palabras: vuelven a salir en la próxima ronda." : "Última ronda: vigilad que no hagan trampas." }),
+        net2 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MyTeam, { s, me: net2.me }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "hint center", children: round })
       ] });
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Screen, { tone: tone2, className: `ready play ${seconds <= 10 ? "hurry" : ""}`, top, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "lead", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Screen, { tone: tone2, className: `ready play ${seconds <= 10 ? "hurry" : ""}`, top, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "lead", children: [
         giver,
         " da las pistas"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "¡Adivinad!" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: "¡Adivinad!" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock, { ms, total: turnMs(s.round) }),
       tallies,
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint center", children: [
         round,
         ". Decidlo en voz alta: marca los aciertos quien da las pistas."
       ] })
@@ -15200,9 +15253,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       background: ["#ffd23f", "#14803f", "#fffaf2", "#f0386b"][i % 4]
     };
   });
-  var Tally = ({ kind, n, max, label }) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: `tally ${kind}`, role: "img", "aria-label": `${n}${max ? ` de ${max}` : ""} ${label}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: kind === "hit" ? "m5 13 5 5 9-12" : "M5 5l7 7-7 7M13 5l7 7-7 7" }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("b", { className: n ? "bump" : "", children: [
+  var Tally = ({ kind, n, max, label }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: `tally ${kind}`, role: "img", "aria-label": `${n}${max ? ` de ${max}` : ""} ${label}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { viewBox: "0 0 24 24", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: kind === "hit" ? "m5 13 5 5 9-12" : "M5 5l7 7-7 7M13 5l7 7-7 7" }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { className: n ? "bump" : "", children: [
       n,
       max && `/${max}`
     ] }, n)
@@ -15211,20 +15264,20 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const box = (0, import_react7.useRef)(null);
     const word = (0, import_react7.useRef)(null);
     useFitText(box, word, text2);
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
       "div",
       {
         className: `word-slip ${fx ? `gone ${fx.kind}` : ""}`,
         style: fx && { "--dx": `${fx.dx}px`, "--dy": `${fx.dy}px` },
         "aria-hidden": !!fx,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { ref: box, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { ref: word, children: text2 }) }),
-          fx && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { className: "stamp", children: fx.kind === "hit" ? "¡ACERTADA!" : "PASADA" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: box, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { ref: word, children: text2 }) }),
+          fx && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { className: "stamp", children: fx.kind === "hit" ? "¡ACERTADA!" : "PASADA" })
         ]
       }
     );
   }
-  var Playing = (p) => isGiver(p.s) ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Giving, { ...p }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Watching, { ...p });
+  var Playing = (p) => isGiver(p.s) ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Giving, { ...p }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Watching, { ...p });
   function Giving({ s, onMenu }) {
     const t = s.turn;
     const id = s.current;
@@ -15259,29 +15312,29 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       setFx((list) => [...list, item]);
       setTimeout(() => setFx((list) => list.filter((f) => f !== item)), FX_MS);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("main", { className: `screen play tone-t${t.team} ${hurry ? "hurry" : ""}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, seconds, bump, onMenu }),
-      last && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: `flash ${last.kind}` }, last.key),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "stage", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "now", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: s.teams[t.team] }),
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("main", { className: `screen play tone-t${t.team} ${hurry ? "hurry" : ""}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, seconds, bump, onMenu }),
+      last && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: `flash ${last.kind}` }, last.key),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "stage", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "now", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: s.teams[t.team] }),
               ROUNDS[s.round].name
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "tallies", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "tallies", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tally, { kind: "hit", n: t.hits.length, label: "acertadas" }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tally, { kind: "pass", n: t.passes, max: MAX_PASSES, label: "pasadas" })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms, total: turnMs(s.round) })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock, { ms, total: turnMs(s.round) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "slot", ref: slot, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(WordSlip, { text: wordText(s, id) }, `${id}-${t.passes}-${t.hits.length}`),
-          fx.map((f) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(WordSlip, { text: f.text, fx: f }, f.key)),
-          last?.kind === "hit" && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "burst", "aria-hidden": "true", children: [
-            BITS.map((b, i) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: b }, i)),
-            last.streak >= 2 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("strong", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "slot", ref: slot, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(WordSlip, { text: wordText(s, id) }, `${id}-${t.passes}-${t.hits.length}`),
+          fx.map((f) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(WordSlip, { text: f.text, fx: f }, f.key)),
+          last?.kind === "hit" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "burst", "aria-hidden": "true", children: [
+            BITS.map((b, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: b }, i)),
+            last.streak >= 2 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
               "¡",
               last.streak,
               " seguidas!"
@@ -15289,14 +15342,14 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           ] }, last.key)
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "column dock", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { kind: "pass", disabled: !canPass(s), onClick: () => tap("PASS"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "column dock", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Button, { kind: "pass", disabled: !canPass(s), onClick: () => tap("PASS"), children: [
           "PASAR",
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: passesLeft(s) === 0 ? "No quedan pases" : canPass(s) ? `Te ${passesLeft(s) === 1 ? "queda 1" : `quedan ${passesLeft(s)}`}` : "Es la última" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: passesLeft(s) === 0 ? "No quedan pases" : canPass(s) ? `Te ${passesLeft(s) === 1 ? "queda 1" : `quedan ${passesLeft(s)}`}` : "Es la última" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { kind: "hit", onClick: () => tap("HIT"), children: "ACERTADA" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: "hit", onClick: () => tap("HIT"), children: "ACERTADA" })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "sr", role: "status", children: hurry ? "Quedan 10 segundos" : "" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "sr", role: "status", children: hurry ? "Quedan 10 segundos" : "" })
     ] });
   }
   function Paused({ s, onMenu }) {
@@ -15305,26 +15358,26 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const giver = playerName(s, s.turn.playerId);
     const mine = isGiver(s);
     const { tone: tone2 } = useSide(s);
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
       Screen,
       {
         tone: tone2,
         className: "ready",
-        top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-          mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "RESUME", now: gameNow() }), children: "REANUDAR TURNO" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Waiting, { children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, onMenu }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+          mine ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "RESUME", now: gameNow() }), children: "REANUDAR TURNO" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Waiting, { children: [
             "Esperando a que ",
             giver,
             " siga."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ChangeGiver, { s }),
-          !net2 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { kind: "quiet", onClick: reset, children: "Empezar de cero" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChangeGiver, { s }),
+          !net2 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: "quiet", onClick: reset, children: "Empezar de cero" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "lead", children: s.teams[s.turn.team] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: "Turno en pausa" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Clock, { ms: s.remaining, total: turnMs(s.round) }),
-          mine && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { className: "hint center", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "lead", children: s.teams[s.turn.team] }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: "Turno en pausa" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock, { ms: s.remaining, total: turnMs(s.round) }),
+          mine && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint center", children: [
             "La palabra está tapada.",
             !net2 && ` Que ${giver} coja el móvil antes de seguir.`
           ] })
@@ -15338,22 +15391,22 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const left = wordsLeft(s);
     const points = turnPoints(t);
     const mine = isGiver(s) || isHost();
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
       Screen,
       {
         tone: tone2,
-        top: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScoreBar, { s, onMenu }),
-        footer: mine ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { className: "dark", onClick: next2, children: left ? "SIGUIENTE TURNO" : "RESULTADOS DE LA RONDA" }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Waiting, { children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScoreBar, { s, onMenu }),
+        footer: mine ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { className: "dark", onClick: next2, children: left ? "SIGUIENTE TURNO" : "RESULTADOS DE LA RONDA" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Waiting, { children: [
           "Esperando a que ",
           playerName(s, t.playerId),
           " termine de revisar."
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Title, { children: t.endedBy === "time" ? "¡Tiempo!" : "¡Urna vacía!" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: `points ${rival ? `rival-card t${t.team}` : ""}`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CountUp, { to: points }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("p", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("strong", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: t.endedBy === "time" ? "¡Tiempo!" : "¡Urna vacía!" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: `points ${rival ? `rival-card t${t.team}` : ""}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CountUp, { to: points }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
                 points === 1 ? "punto" : "puntos",
                 " para ",
                 s.teams[t.team]
@@ -15364,9 +15417,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               (t.bestStreak ?? 0) >= 2 && ` Mejor racha: ${t.bestStreak} seguidas.`
             ] })
           ] }),
-          t.hits.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "hint", children: mine ? "¿Alguna no valía? Tócala y vuelve a la urna." : "Palabras acertadas:" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ul", { className: "hits", children: t.hits.map((id, i) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("li", { style: { animationDelay: `${Math.min(i, 14) * 70}ms` }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", disabled: !mine, "aria-pressed": !t.annulled.includes(id), onClick: () => dispatch({ type: "TOGGLE_ANNUL", wordId: id }), children: wordText(s, id) }) }, id)) })
+          t.hits.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "hint", children: mine ? "¿Alguna no valía? Tócala y vuelve a la urna." : "Palabras acertadas:" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ul", { className: "hits", children: t.hits.map((id, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("li", { style: { animationDelay: `${Math.min(i, 14) * 70}ms` }, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", disabled: !mine, "aria-pressed": !t.annulled.includes(id), onClick: () => dispatch({ type: "TOGGLE_ANNUL", wordId: id }), children: wordText(s, id) }) }, id)) })
           ] })
         ]
       }
@@ -15375,12 +15428,12 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
 
   // src/screens/Setup.tsx
   var import_react8 = __toESM(require_react(), 1);
-  var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
   var back = () => dispatch({ type: "BACK" });
-  var Stepper = ({ value, min, max, label, less, more, onLess, onMore }) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "stepper", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: "icon", "aria-label": less, disabled: value <= min, onClick: onLess, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "M5 12h14" }) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("output", { "aria-label": label, children: value }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: "icon", "aria-label": more, disabled: value >= max, onClick: onMore, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "M5 12h14M12 5v14" }) }) })
+  var Stepper = ({ value, min, max, label, less, more, onLess, onMore }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "stepper", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: "icon", "aria-label": less, disabled: value <= min, onClick: onLess, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M5 12h14" }) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("output", { "aria-label": label, children: value }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: "icon", "aria-label": more, disabled: value >= max, onClick: onMore, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M5 12h14M12 5v14" }) }) })
   ] });
   var TEAM_IDEAS = ["Los Croquetas", "Las Verbenas", "Los Sin Siesta", "Las Palmeras"];
   function Teams({ s }) {
@@ -15397,17 +15450,17 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       setError("");
       setNames(next3);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SetupTop, { step: 1, onBack: s.hostId ? reset : back }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", role: "alert", children: error }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { type: "submit", form: "teams", children: "SIGUIENTE" })
+        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 1, onBack: s.hostId ? reset : back }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "error", role: "alert", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { type: "submit", form: "teams", children: "SIGUIENTE" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: "¿Cuántos equipos sois?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: "¿Cuántos equipos sois?" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
             Stepper,
             {
               value: names.length,
@@ -15420,10 +15473,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               onMore: () => change([...names, ""])
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("form", { id: "teams", className: "team-form", onSubmit: submit, children: names.map((name, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { className: `t${i}`, htmlFor: `team-${i}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("form", { id: "teams", className: "team-form", onSubmit: submit, children: names.map((name, i) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: `t${i}`, htmlFor: `team-${i}`, children: [
             "Equipo ",
             i + 1,
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
               "input",
               {
                 id: `team-${i}`,
@@ -15455,9 +15508,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const advice = recommendedWords(players);
     const each = chosen ?? advice;
     const pick = (n) => onChoose(n === advice ? null : n);
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "amount", "aria-label": "Palabras por persona", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: "Palabras por persona" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { className: "amount", "aria-label": "Palabras por persona", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { children: "Palabras por persona" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
         Stepper,
         {
           value: each,
@@ -15470,13 +15523,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
           onMore: () => pick(each + 1)
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { children: [
         "Para ",
         players,
         " ",
         players === 1 ? "jugador" : "jugadores",
         " recomendamos ",
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("strong", { children: [
           advice,
           " ",
           plural(advice)
@@ -15489,8 +15542,8 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
         players * each,
         " en la urna."
       ] }),
-      each !== advice && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: () => onChoose(null), children: "Usar la recomendación" }),
-      s.words.length > 0 && each !== wordsEach(s) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", children: "Si cambiáis el número, habrá que volver a escribir todas las palabras." })
+      each !== advice && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", onClick: () => onChoose(null), children: "Usar la recomendación" }),
+      s.words.length > 0 && each !== wordsEach(s) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "error", children: "Si cambiáis el número, habrá que volver a escribir todas las palabras." })
     ] });
   }
   function Players({ s }) {
@@ -15520,17 +15573,17 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       if (problem) setError(problem);
       else dispatch({ type: "SET_PLAYERS", players: list, wordsPerPlayer: each });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SetupTop, { step: 2, onBack: back }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", role: "alert", children: error }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { type: "submit", form: "players", children: "SIGUIENTE" })
+        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 2, onBack: back }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "error", role: "alert", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { type: "submit", form: "players", children: "SIGUIENTE" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: "¿Cuántos sois?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: "¿Cuántos sois?" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
             Stepper,
             {
               value: list.length,
@@ -15543,10 +15596,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               onMore: add
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Amount, { s, players: list.length, chosen, onChoose: setChosen }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "hint", children: "Escribid los nombres y tocad el equipo para cambiarlo." }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("form", { id: "players", className: "players", onSubmit: submit, children: list.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "player", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Amount, { s, players: list.length, chosen, onChoose: setChosen }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "hint", children: "Escribid los nombres y tocad el equipo para cambiarlo." }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("form", { id: "players", className: "players", onSubmit: submit, children: list.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "player", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
               "input",
               {
                 id: `player-${p.id}`,
@@ -15558,7 +15611,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
                 onChange: (e) => patch2(p.id, { name: e.target.value })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
               "button",
               {
                 type: "button",
@@ -15573,28 +15626,28 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       }
     );
   }
-  var Words = ({ s }) => s.writerOpen && s.writerId ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(WordForm, { s, playerId: s.writerId }, s.writerId) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PassPhone, { s });
+  var Words = ({ s }) => s.writerOpen && s.writerId ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(WordForm, { s, playerId: s.writerId }, s.writerId) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PassPhone, { s });
   function PassPhone({ s }) {
     const done = s.players.filter((p) => isDone(s, p.id)).length;
     const total = s.players.length;
     const target = total * wordsEach(s);
     const all = done === total;
     const writer = s.writerId ? playerName(s, s.writerId) : "";
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SetupTop, { step: 3, onBack: back }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          writer && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Button, { onClick: () => dispatch({ type: "OPEN_WRITER" }), children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 3, onBack: back }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+          writer && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Button, { onClick: () => dispatch({ type: "OPEN_WRITER" }), children: [
             "SOY ",
             writer.toLocaleUpperCase("es")
           ] }),
-          all && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { kind: writer ? "pass" : "primary", onClick: () => dispatch({ type: "GO_SUMMARY" }), children: "VER RESUMEN" })
+          all && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: writer ? "pass" : "primary", onClick: () => dispatch({ type: "GO_SUMMARY" }), children: "VER RESUMEN" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Urn, { className: "small", slips: Math.ceil(done / total * 5) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Title, { children: writer ? `Pásale el móvil a ${writer}` : "¡La urna está llena!" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint center", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Urn, { className: "small", slips: Math.ceil(done / total * 5) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: writer ? `Pásale el móvil a ${writer}` : "¡La urna está llena!" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { className: "hint center", children: [
             s.words.length,
             " de ",
             target,
@@ -15602,11 +15655,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             " ",
             all ? "Ya nadie puede verlas ni cambiarlas." : `Faltan ${total - done} ${total - done === 1 ? "jugador" : "jugadores"}.`
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "progress", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { width: `${s.words.length / target * 100}%` } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ul", { className: "who", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("li", { children: isDone(s, p.id) ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "done", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "progress", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", { style: { width: `${s.words.length / target * 100}%` } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ul", { className: "who", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("li", { children: isDone(s, p.id) ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "done", children: [
             p.name,
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Listo", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "m5 13 5 5 9-12" }) })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Listo", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "m5 13 5 5 9-12" }) })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
             "button",
             {
               type: "button",
@@ -15639,21 +15692,21 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       if (found.some(Boolean)) return;
       dispatch({ type: "SAVE_WORDS", playerId, texts });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SetupTop, { step: 3, onBack: () => dispatch({ type: "CLOSE_WRITER" }) }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { type: "submit", form: "words", children: "A LA URNA" }),
+        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 3, onBack: () => dispatch({ type: "CLOSE_WRITER" }) }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { type: "submit", form: "words", children: "A LA URNA" }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Title, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Title, { children: [
             playerName(s, playerId),
             ", ",
             n === 1 ? "tu palabra" : `tus ${NUMBERS[n]} palabras`
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "hint", children: n === 1 ? "Que no mire nadie. Repásala bien: una vez en la urna no se puede ver ni cambiar." : "Que no mire nadie. Repásalas bien: una vez en la urna no se pueden ver ni cambiar." }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("form", { id: "words", className: "word-form", onSubmit: submit, children: texts.map((text2, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "paper", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("label", { htmlFor: `word-${i}`, children: n === 1 ? "Tu palabra" : `${ORDINALS[i]} palabra` }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "hint", children: n === 1 ? "Que no mire nadie. Repásala bien: una vez en la urna no se puede ver ni cambiar." : "Que no mire nadie. Repásalas bien: una vez en la urna no se pueden ver ni cambiar." }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("form", { id: "words", className: "word-form", onSubmit: submit, children: texts.map((text2, i) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "paper", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("label", { htmlFor: `word-${i}`, children: n === 1 ? "Tu palabra" : `${ORDINALS[i]} palabra` }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
               "input",
               {
                 id: `word-${i}`,
@@ -15666,9 +15719,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
                 onChange: (e) => set(i, e.target.value)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { id: `word-${i}-error`, role: "alert", children: errors[i] ? MESSAGES[errors[i]] : "" }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: () => set(i, freshSamples(s, texts)[0] ?? text2), children: "Sugerir una" })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: `word-${i}-error`, role: "alert", children: errors[i] ? MESSAGES[errors[i]] : "" }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", onClick: () => set(i, freshSamples(s, texts)[0] ?? text2), children: "Sugerir una" })
             ] })
           ] }, i)) })
         ]
@@ -15678,25 +15731,25 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   function Summary({ s }) {
     const n = wordsEach(s);
     const amount = NUMBERS[n];
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SetupTop, { step: 4, onBack: back }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Button, { onClick: () => dispatch({ type: "START_GAME" }), children: "MEZCLAR Y EMPEZAR" }),
+        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 4, onBack: back }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { onClick: () => dispatch({ type: "START_GAME" }), children: "MEZCLAR Y EMPEZAR" }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Title, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Title, { children: [
             s.words.length,
             " palabras en la urna"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "hint", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { className: "hint", children: [
             amount[0].toUpperCase() + amount.slice(1),
             " de cada jugador, ",
             n === 1 ? "doblada" : "dobladas",
             " para que nadie haga trampas. Se verán al salir en la partida."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ul", { className: "slips", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ul", { className: "slips", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("li", { children: [
             p.name,
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "sr", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "sr", children: [
               ": ",
               amount,
               " ",
@@ -15709,28 +15762,28 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
 
   // src/screens/Online.tsx
-  var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
   function HowToPlay({ onOne, onMany, onBack }) {
-    const many = /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Cada uno con el suyo" }),
+    const many = /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("path", { d: "M7 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM12 45h5M38 14h15a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM43 45h5M22 6q8-5 16 0" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("strong", { children: "Cada uno con el suyo" }),
         canPlayOnline() ? "Creas la partida y los demás entran con un código." : "Con un código. Se juega en la web: toca para abrirla."
       ] })
     ] });
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Screen, { top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Back, { onBack }), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: "¿Cómo vais a jugar?" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "mode t0", onClick: onOne, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M19 4h22a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5zM26 48h8" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "Con un solo móvil" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Screen, { top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Back, { onBack }), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: "¿Cómo vais a jugar?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { type: "button", className: "mode t0", onClick: onOne, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("svg", { viewBox: "0 0 60 60", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("path", { d: "M19 4h22a5 5 0 0 1 5 5v42a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5zM26 48h8" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("strong", { children: "Con un solo móvil" }),
           "Os lo vais pasando. No hace falta conexión."
         ] })
       ] }),
-      canPlayOnline() ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "mode t1", onClick: onMany, children: many }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("a", { className: "mode t1", href: WEB, target: "_blank", rel: "noopener", children: many })
+      canPlayOnline() ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", className: "mode t1", onClick: onMany, children: many }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("a", { className: "mode t1", href: WEB, target: "_blank", rel: "noopener", children: many })
     ] });
   }
-  var Back = ({ onBack }) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("header", { className: "setup-top", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: onBack, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }) });
+  var Back = ({ onBack }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("header", { className: "setup-top", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: onBack, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }) });
   function Enter({ mode, code: given = "", onBack, onDone }) {
     const [name, setName] = useDraft("mi-nombre", () => "");
     const [code, setCode] = (0, import_react9.useState)(cleanCode(given));
@@ -15744,20 +15797,20 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       else hostGame(name.trim());
       onDone();
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Back, { onBack }),
-        footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "error", role: "alert", children: error }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { type: "submit", form: "enter", children: join2 ? "UNIRME" : "CREAR PARTIDA" })
+        top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Back, { onBack }),
+        footer: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "error", role: "alert", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { type: "submit", form: "enter", children: join2 ? "UNIRME" : "CREAR PARTIDA" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: join2 ? "Únete a la partida" : "¿Cómo te llamas?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("form", { id: "enter", className: "enter", onSubmit: submit, children: [
-            join2 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { htmlFor: "join-code", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: join2 ? "Únete a la partida" : "¿Cómo te llamas?" }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("form", { id: "enter", className: "enter", onSubmit: submit, children: [
+            join2 && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { htmlFor: "join-code", children: [
               "Código",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                 "input",
                 {
                   id: "join-code",
@@ -15774,9 +15827,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { htmlFor: "join-name", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("label", { htmlFor: "join-name", children: [
               "Tu nombre",
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                 "input",
                 {
                   id: "join-name",
@@ -15791,7 +15844,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
               )
             ] })
           ] }),
-          !join2 && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "hint", children: "Tu móvil lleva la partida: déjalo encendido y con la app abierta mientras jugáis." })
+          !join2 && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint", children: "Tu móvil lleva la partida: déjalo encendido y con la app abierta mientras jugáis." })
         ]
       }
     );
@@ -15805,20 +15858,20 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   };
   function Joining({ net: net2, onLeave }) {
     const [title, text2] = net2.problem ? PROBLEMS[net2.problem] : net2.status === "failed" ? ["No hay conexión", "No se puede conectar con la partida. Revisa tu conexión; lo sigo intentando."] : ["Entrando…", `Buscando la partida ${net2.code}.`];
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Screen, { footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { kind: "pass", onClick: onLeave, children: net2.problem ? "VOLVER" : "CANCELAR" }), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Urn, { className: "small", slips: net2.problem ? 0 : 5 }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: title }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "hint center", role: "status", children: text2 })
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Screen, { footer: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { kind: "pass", onClick: onLeave, children: net2.problem ? "VOLVER" : "CANCELAR" }), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Urn, { className: "small", slips: net2.problem ? 0 : 5 }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "hint center", role: "status", children: text2 })
     ] });
   }
   var Code = ({ code }) => {
     const [copied, setCopied] = (0, import_react9.useState)(false);
     const web = /^https?:$/.test(location.protocol);
     const link2 = `${location.origin}${location.pathname}#${code}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "code", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "Código de la partida" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { "aria-label": [...code].join(" "), children: code }),
-      web && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "code", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: "Código de la partida" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("strong", { "aria-label": [...code].join(" "), children: code }),
+      web && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
@@ -15850,41 +15903,41 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       if (problem) setError(problem);
       else dispatch({ type: "START_WORDS", wordsPerPlayer: chosen ?? recommendedWords(s.players.length) });
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 2, onBack: host ? () => dispatch({ type: "BACK" }) : void 0 }),
-        footer: host ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: "error", role: "alert", children: error }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Button, { onClick: start2, children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(SetupTop, { step: 2, onBack: host ? () => dispatch({ type: "BACK" }) : void 0 }),
+        footer: host ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "error", role: "alert", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Button, { onClick: start2, children: [
             "YA ESTAMOS TODOS (",
             s.players.length,
             ")"
           ] })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Waiting, { children: [
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Waiting, { children: [
           "Cuando estéis todos, ",
           hostName(s),
           " empieza."
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h1", { className: "sr", tabIndex: -1, children: "Sala de espera" }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Code, { code: net2.code }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "lobby", children: s.teams.map((name, t) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { className: `t${t}`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ul", { children: s.players.filter((p) => p.team === t).map((p) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("li", { className: away(p.id) ? "away" : "", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h1", { className: "sr", tabIndex: -1, children: "Sala de espera" }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Code, { code: net2.code }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "lobby", children: s.teams.map((name, t) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: `t${t}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("ul", { children: s.players.filter((p) => p.team === t).map((p) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("li", { className: away(p.id) ? "away" : "", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { children: [
                 p.name,
                 p.id === net2.me && " (tú)",
                 away(p.id) && " · sin conexión"
               ] }),
-              host && p.id !== net2.me && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "aria-label": `Quitar a ${p.name}`, onClick: () => dispatch({ type: "LEAVE", playerId: p.id }), children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "M6 6l12 12M18 6 6 18" }) }) })
+              host && p.id !== net2.me && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", "aria-label": `Quitar a ${p.name}`, onClick: () => dispatch({ type: "LEAVE", playerId: p.id }), children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("path", { d: "M6 6l12 12M18 6 6 18" }) }) })
             ] }, p.id)) }),
-            me && me.team !== t && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "move", onClick: () => {
+            me && me.team !== t && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", className: "move", onClick: () => {
               setError("");
               dispatch({ type: "SET_TEAM", playerId: net2.me, team: t });
             }, children: "Me cambio aquí" })
           ] }, t)) }),
-          host && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Amount, { s, players: s.players.length, chosen, onChoose: setChosen })
+          host && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Amount, { s, players: s.players.length, chosen, onChoose: setChosen })
         ]
       }
     );
@@ -15914,25 +15967,25 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       dispatch({ type: "SUBMIT_WORDS", playerId: net2.me, texts });
     };
     if (!mine)
-      return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
         Screen,
         {
-          top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 3, onBack: host ? () => dispatch({ type: "BACK" }) : void 0 }),
-          footer: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { type: "submit", form: "words", disabled: waiting, children: waiting ? "ENVIANDO…" : "A LA URNA" }),
+          top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(SetupTop, { step: 3, onBack: host ? () => dispatch({ type: "BACK" }) : void 0 }),
+          footer: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { type: "submit", form: "words", disabled: waiting, children: waiting ? "ENVIANDO…" : "A LA URNA" }),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(Title, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Title, { children: [
               playerName(s, net2.me),
               ", ",
               n === 1 ? "tu palabra" : `tus ${NUMBERS[n]} palabras`
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { className: "hint", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "hint", children: [
               "Que no mire nadie. Una vez en la urna no se ",
               n === 1 ? "puede" : "pueden",
               " ver ni cambiar."
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("form", { id: "words", className: "word-form", onSubmit: submit, children: texts.map((text2, i) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "paper", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("label", { htmlFor: `word-${i}`, children: n === 1 ? "Tu palabra" : `${ORDINALS[i]} palabra` }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("form", { id: "words", className: "word-form", onSubmit: submit, children: texts.map((text2, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "paper", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("label", { htmlFor: `word-${i}`, children: n === 1 ? "Tu palabra" : `${ORDINALS[i]} palabra` }),
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
                 "input",
                 {
                   id: `word-${i}`,
@@ -15945,9 +15998,9 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
                   onChange: (e) => set(i, e.target.value)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { id: `word-${i}-error`, role: "alert", children: errors[i] ? MESSAGES[errors[i]] : "" }),
-                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", onClick: () => set(i, freshSamples(s, texts)[0] ?? text2), children: "Sugerir una" })
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { id: `word-${i}-error`, role: "alert", children: errors[i] ? MESSAGES[errors[i]] : "" }),
+                /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("button", { type: "button", onClick: () => set(i, freshSamples(s, texts)[0] ?? text2), children: "Sugerir una" })
               ] })
             ] }, i)) })
           ]
@@ -15956,21 +16009,21 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const done = s.players.filter((p) => isDone(s, p.id)).length;
     const total = s.players.length;
     const all = done === total;
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
       Screen,
       {
-        top: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(SetupTop, { step: 4 }),
-        footer: host ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Button, { disabled: !all, onClick: () => dispatch({ type: "START_GAME" }), children: all ? "MEZCLAR Y EMPEZAR" : `FALTAN ${total - done}` }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Waiting, { children: all ? `${hostName(s)} está a punto de empezar.` : "Tus palabras ya están dentro." }),
+        top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(SetupTop, { step: 4 }),
+        footer: host ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { disabled: !all, onClick: () => dispatch({ type: "START_GAME" }), children: all ? "MEZCLAR Y EMPEZAR" : `FALTAN ${total - done}` }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Waiting, { children: all ? `${hostName(s)} está a punto de empezar.` : "Tus palabras ya están dentro." }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Urn, { className: "small", slips: Math.ceil(done / total * 5) }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Title, { children: all ? "¡La urna está llena!" : "Esperando a los demás" }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "progress", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", { style: { width: `${done / total * 100}%` } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ul", { className: "who", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: isDone(s, p.id) ? "done" : "", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Urn, { className: "small", slips: Math.ceil(done / total * 5) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: all ? "¡La urna está llena!" : "Esperando a los demás" }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "progress", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", { style: { width: `${done / total * 100}%` } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("ul", { className: "who", children: s.players.map((p) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: isDone(s, p.id) ? "done" : "", children: [
               p.name,
-              isDone(s, p.id) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Listo", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("path", { d: "m5 13 5 5 9-12" }) })
+              isDone(s, p.id) && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("svg", { viewBox: "0 0 24 24", role: "img", "aria-label": "Listo", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("path", { d: "m5 13 5 5 9-12" }) })
             ] }),
-            host && !isDone(s, p.id) && !checkPlayers(s.players.filter((x) => x !== p), s.teams.length) && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", onClick: () => dispatch({ type: "LEAVE", playerId: p.id }), children: [
+            host && !isDone(s, p.id) && !checkPlayers(s.players.filter((x) => x !== p), s.teams.length) && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("button", { type: "button", onClick: () => dispatch({ type: "LEAVE", playerId: p.id }), children: [
               "Seguir sin ",
               p.name
             ] })
@@ -15981,13 +16034,13 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
   }
 
   // src/screens/Results.tsx
-  var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
   function RoundBars({ s, round }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "bars", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h3", { children: ROUNDS[round].name }),
-      s.teams.map((_, t) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: `t${t}`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", { style: { width: `${score(s, t, round) / s.words.length * 100}%` } }),
-        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: score(s, t, round) })
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "bars", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h3", { children: ROUNDS[round].name }),
+      s.teams.map((_, t) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: `t${t}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("i", { style: { width: `${score(s, t, round) / s.words.length * 100}%` } }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: score(s, t, round) })
       ] }, t))
     ] });
   }
@@ -15995,36 +16048,35 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const order = s.teams.map((name, t) => ({ name, t, points: score(s, t) }));
     const many = order.length > 2;
     if (many) order.sort((x, y) => y.points - x.points);
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: `totals ${many ? "many" : ""}`, children: order.map(({ name, t, points }) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: `t${t}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: name }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CountUp, { to: points }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("small", { children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: `totals ${many ? "many" : ""}`, children: order.map(({ name, t, points }) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: `t${t}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: name }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("b", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CountUp, { to: points }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("small", { children: [
         words(points),
         " ",
         points === 1 ? "acertada" : "acertadas"
       ] })
     ] }, t)) });
   }
-  var join = (names) => new Intl.ListFormat("es").format(names);
   function RoundEnd({ s, onMenu }) {
     const top = leaders(s, s.round);
     const last = s.round + 1 === TOTAL_ROUNDS;
     const again = last ? null : compensated(s);
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
       Screen,
       {
         tone: `r${s.round}`,
-        top: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ScoreBar, { s, onMenu }),
-        footer: isHost() ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "NEXT" }), children: last ? "VER EL RESULTADO FINAL" : `IR A LA RONDA ${s.round + 2}` }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Waiting, { children: [
+        top: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(ScoreBar, { s, onMenu }),
+        footer: isHost() ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { className: "dark", onClick: () => dispatch({ type: "NEXT" }), children: last ? "VER EL RESULTADO FINAL" : `IR A LA RONDA ${s.round + 2}` }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Waiting, { children: [
           "Esperando a ",
           hostName(s),
           "."
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: top.length > 1 ? "Ronda empatada" : `Ronda para ${s.teams[top[0]]}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Totals, { s }),
-          again && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: `again t${again.team}`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("strong", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Title, { children: top.length > 1 ? "Ronda empatada" : `Ronda para ${s.teams[top[0]]}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Totals, { s }),
+          again && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: `again t${again.team}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
               playerName(s, again.playerId),
               " empieza la próxima ronda."
             ] }),
@@ -16033,11 +16085,11 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
             s.teams[again.team],
             " repite turno."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: "Puntos por ronda" }),
-            ROUNDS.slice(0, s.round + 1).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(RoundBars, { s, round: i }, i))
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h2", { children: "Puntos por ronda" }),
+            ROUNDS.slice(0, s.round + 1).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RoundBars, { s, round: i }, i))
           ] }),
-          !last && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "hint", children: [
+          !last && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "hint", children: [
             "Siguiente: ",
             ROUNDS[s.round + 1].name,
             ". Todas las palabras vuelven a la urna."
@@ -16058,29 +16110,29 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const many = s.teams.length > 2;
     const [first = 0, second = 0] = s.teams.map((_, t) => score(s, t)).sort((x, y) => y - x);
     const best = [...s.history].sort((x, y) => turnPoints(y) - turnPoints(x))[0];
-    return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
       Screen,
       {
         className: "final",
-        footer: /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-          isHost() ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { onClick: () => dispatch({ type: "REMATCH" }), children: "REVANCHA CON PALABRAS NUEVAS" }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(Waiting, { children: [
+        footer: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+          isHost() ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: () => dispatch({ type: "REMATCH" }), children: "REVANCHA CON PALABRAS NUEVAS" }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(Waiting, { children: [
             "Si ",
             hostName(s),
             " pide la revancha, seguís jugando aquí."
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Button, { kind: "quiet", onClick: onHome, children: "Volver al inicio" })
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "quiet", onClick: onHome, children: "Volver al inicio" })
         ] }),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: "confetti", "aria-hidden": "true", children: CONFETTI.map((c, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", { style: c }, i)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Urn, { className: "small" }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Title, { children: !tie ? `¡Victoria para ${s.teams[top[0]]}!` : top.length === s.teams.length ? "¡Empate!" : `¡Empate entre ${join(top.map((t) => s.teams[t]))}!` }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "goal center", children: tie ? "Cuatro rondas y nadie cede. Esto pide revancha." : first - second <= 2 ? `Por los pelos. ${many ? "Los demás exigirán" : "El otro equipo exigirá"} el VAR.` : "Victoria sin discusión. A la próxima ronda invitan los otros." }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Totals, { s }),
-          /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: "Puntos por ronda" }),
-            ROUNDS.map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(RoundBars, { s, round: i }, i))
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "confetti", "aria-hidden": "true", children: CONFETTI.map((c, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("i", { style: c }, i)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Urn, { className: "small" }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Title, { children: !tie ? `¡Victoria para ${s.teams[top[0]]}!` : top.length === s.teams.length ? "¡Empate!" : `¡Empate entre ${join(top.map((t) => s.teams[t]))}!` }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "goal center", children: tie ? "Cuatro rondas y nadie cede. Esto pide revancha." : first - second <= 2 ? `Por los pelos. ${many ? "Los demás exigirán" : "El otro equipo exigirá"} el VAR.` : "Victoria sin discusión. A la próxima ronda invitan los otros." }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Totals, { s }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h2", { children: "Puntos por ronda" }),
+            ROUNDS.map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RoundBars, { s, round: i }, i))
           ] }),
-          best && turnPoints(best) > 0 && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("p", { className: "hint center", children: [
+          best && turnPoints(best) > 0 && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("p", { className: "hint center", children: [
             "Mejor turno: ",
             playerName(s, best.playerId),
             ", ",
@@ -16096,27 +16148,27 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
 
   // src/screens/Tutorial.tsx
   var import_react10 = __toESM(require_react(), 1);
-  var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   var SHORT = ["Descríbela hablando", "Una única palabra como pista", "Solo con gestos", "Solo con sonidos"];
   var PAGES = [
     {
-      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Urn, { className: "small" }),
+      art: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Urn, { className: "small" }),
       title: "Meted palabras en la urna",
       text: "Os repartís en equipos y cada uno escribe las suyas en secreto. Todas acaban en la misma urna."
     },
     {
-      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Clock, { ms: turnMs(0), total: turnMs(0) }),
+      art: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Clock, { ms: turnMs(0), total: turnMs(0) }),
       title: `${ROUNDS[0].seconds} segundos por turno`,
-      text: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      text: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_jsx_runtime14.Fragment, { children: [
         "Una persona da pistas y su equipo adivina todas las que pueda. Cada acierto es ",
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: "un punto" }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("strong", { children: "un punto" }),
         ". Si una se resiste, podéis pasar ",
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("strong", { children: [
           MAX_PASSES,
           " veces"
         ] }),
         ". En la última ronda, los turnos son de ",
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("strong", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("strong", { children: [
           ROUNDS[3].seconds,
           " segundos"
         ] }),
@@ -16124,10 +16176,10 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       ] })
     },
     {
-      art: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("ul", { className: "four", children: ROUNDS.map((r, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("li", { className: `c${i}`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RoundArt, { icon: r.icon }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: r.name }),
+      art: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("ul", { className: "four", children: ROUNDS.map((r, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("li", { className: `c${i}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(RoundArt, { icon: r.icon }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("strong", { children: r.name }),
           SHORT[i]
         ] })
       ] }, r.name)) }),
@@ -16140,48 +16192,48 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     const guard = useGhostTapGuard(String(page), 350);
     const { art, title, text: text2 } = PAGES[page];
     const last = page === PAGES.length - 1;
-    return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "frame", onClickCapture: guard, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "frame", onClickCapture: guard, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       Screen,
       {
         className: "tutorial",
-        top: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("header", { className: "setup-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: () => page ? setPage(page - 1) : onClose(), children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "steps", role: "img", "aria-label": `Paso ${page + 1} de ${PAGES.length}`, children: PAGES.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("i", { className: i <= page ? "on" : "" }, p.title)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { kind: "quiet", className: "reset", onClick: onClose, children: "Cerrar" })
+        top: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("header", { className: "setup-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "icon", "aria-label": "Volver", onClick: () => page ? setPage(page - 1) : onClose(), children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("path", { d: "M15 4 7 12l8 8" }) }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "steps", role: "img", "aria-label": `Paso ${page + 1} de ${PAGES.length}`, children: PAGES.map((p, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("i", { className: i <= page ? "on" : "" }, p.title)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", className: "reset", onClick: onClose, children: "Cerrar" })
         ] }),
-        footer: last ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: onPlay, children: "JUGAR" }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Button, { onClick: () => setPage(page + 1), children: "SIGUIENTE" }),
-        children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "lesson", children: [
+        footer: last ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: onPlay, children: "JUGAR" }) : /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: () => setPage(page + 1), children: "SIGUIENTE" }),
+        children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "lesson", children: [
           art,
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h1", { tabIndex: -1, children: title }),
-          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: text2 })
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("h1", { tabIndex: -1, children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { children: text2 })
         ] }, page)
       }
     ) });
   }
 
   // src/screens/Welcome.tsx
-  var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
   function Welcome({ canContinue, onContinue, onNew, onJoin, onHow, onSound }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("main", { className: "screen welcome", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "poster", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("h1", { children: "LA URNA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { children: "Vuestras palabras, vuestros equipos y cuatro rondas cada vez más absurdas." }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Urn, {})
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("main", { className: "screen welcome", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "poster", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h1", { children: "LA URNA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: "Vuestras palabras, vuestros equipos y cuatro rondas cada vez más absurdas." }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Urn, {})
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "column", children: [
-        canContinue && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { onClick: onContinue, children: "CONTINUAR PARTIDA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: canContinue ? "pass" : "primary", onClick: onNew, children: canContinue ? "EMPEZAR DE CERO" : "NUEVA PARTIDA" }),
-        onJoin && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "pass", onClick: onJoin, children: "UNIRME CON UN CÓDIGO" }),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: "links", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: onHow, children: "Cómo se juega" }),
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { kind: "quiet", onClick: onSound, children: "Ajustes" })
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("footer", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "column", children: [
+        canContinue && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: onContinue, children: "CONTINUAR PARTIDA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: canContinue ? "pass" : "primary", onClick: onNew, children: canContinue ? "EMPEZAR DE CERO" : "NUEVA PARTIDA" }),
+        onJoin && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: onJoin, children: "UNIRME CON UN CÓDIGO" }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "links", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: onHow, children: "Cómo se juega" }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: onSound, children: "Ajustes" })
         ] })
       ] }) })
     ] });
   }
 
   // src/App.tsx
-  var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
   var invited = () => {
     const code = cleanCode(location.hash.slice(1));
     return canPlayOnline() && code.length === CODE_LENGTH ? code : "";
@@ -16297,18 +16349,18 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       close();
     };
     const screen = () => {
-      if (panel === "how") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Tutorial, { onClose: () => setPanel("home"), onPlay: newGame });
+      if (panel === "how") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Tutorial, { onClose: () => setPanel("home"), onPlay: newGame });
       if (panel === "mode")
-        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(HowToPlay, { onBack: () => {
+        return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(HowToPlay, { onBack: () => {
           dispatch({ type: "BACK" });
           setPanel(null);
         }, onOne: () => setPanel(null), onMany: () => setPanel("host") });
-      if (panel === "host") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Enter, { mode: "host", onBack: () => setPanel("mode"), onDone: () => setPanel(null) });
+      if (panel === "host") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Enter, { mode: "host", onBack: () => setPanel("mode"), onDone: () => setPanel(null) });
       if (panel === "join")
-        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Enter, { mode: "join", code: invited(), onBack: () => setPanel("home"), onDone: () => setPanel(null) });
-      if (!atHome && net2 && guest && (!net2.synced || net2.problem)) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Joining, { net: net2, onLeave: leave });
+        return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Enter, { mode: "join", code: invited(), onBack: () => setPanel("home"), onDone: () => setPanel(null) });
+      if (!atHome && net2 && guest && (!net2.synced || net2.problem)) return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Joining, { net: net2, onLeave: leave });
       if (atHome || s.phase === "welcome")
-        return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
           Welcome,
           {
             canContinue: inProgress || guest,
@@ -16326,72 +16378,73 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
       const p = { s, onMenu: openMenu };
       switch (s.phase) {
         case "teams":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Teams, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Teams, { s });
         case "players":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Players, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Players, { s });
         case "lobby":
-          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Lobby, { s }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Teams, { s });
+          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Lobby, { s }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Teams, { s });
         case "words":
-          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(OnlineWords, { s }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Words, { s });
+          return net2 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(OnlineWords, { s }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Words, { s });
         case "summary":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Summary, { s });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Summary, { s });
         case "roundIntro":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RoundIntro, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RoundIntro, { ...p });
         case "ready":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Ready, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Ready, { ...p });
         case "playing":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Playing, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Playing, { ...p });
         case "paused":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Paused, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Paused, { ...p });
         case "turnEnd":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(TurnEnd, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(TurnEnd, { ...p });
         case "roundEnd":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(RoundEnd, { ...p });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RoundEnd, { ...p });
         case "final":
-          return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Final, { s, onHome: () => setAtHome(true) });
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Final, { s, onHome: () => setAtHome(true) });
       }
     };
     const screenKey = panel ?? (guest && (!net2?.synced || net2.problem) ? "joining" : `${game}-${s.phase}-${s.round}-${s.writerOpen}`);
     const guardTap = useGhostTapGuard(screenKey);
     const round = ROUNDS[s.round];
-    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(ResetContext.Provider, { value: askReset, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(SettingsContext.Provider, { value: openSound, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: "frame", onClickCapture: guardTap, children: screen() }, screenKey),
-      net2 && !panel && (net2.status !== "on" || net2.silent) && (!guest || net2.synced && !net2.problem) && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { className: "offline", role: "status", children: net2.status === "connecting" ? "Conectando…" : net2.status === "on" ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : "Sin conexión. Reconectando…" }),
-      modal === "menu" && !isSetup(s) && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: net2 ? `Partida ${net2.code}` : "Partida en pausa", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "SEGUIR JUGANDO" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SoundSettings, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: () => setModal("rules"), children: "Reglas de la ronda" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: askReset, children: guest ? "Salir de la partida" : "Empezar de cero" }),
-        !guest && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(ResetContext.Provider, { value: askReset, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(SettingsContext.Provider, { value: openSound, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "frame", onClickCapture: guardTap, children: screen() }, screenKey),
+      net2 && !panel && (net2.status !== "on" || net2.silent) && (!guest || net2.synced && !net2.problem) && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "offline", role: "status", children: net2.status === "connecting" ? "Conectando…" : net2.status === "on" ? `Sin señal del móvil de ${s.players.find((p) => p.id === s.hostId)?.name}` : "Sin conexión. Reconectando…" }),
+      modal === "menu" && !isSetup(s) && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Dialog, { title: net2 ? `Partida ${net2.code}` : "Partida en pausa", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { onClick: close, children: "SEGUIR JUGANDO" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Squads, { s }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(SoundSettings, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "pass", onClick: () => setModal("rules"), children: "Reglas de la ronda" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "pass", onClick: askReset, children: guest ? "Salir de la partida" : "Empezar de cero" }),
+        !guest && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "quiet", onClick: () => {
           setAtHome(true);
           close();
         }, children: "Salir al inicio (se guarda)" })
       ] }),
-      modal === "sound" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "Ajustes", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(SoundSettings, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Developer, { onFreshStart: freshStart, onDemo: () => begin(startDemo) }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "HECHO" })
+      modal === "sound" && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Dialog, { title: "Ajustes", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(SoundSettings, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Developer, { onFreshStart: freshStart, onDemo: () => begin(startDemo) }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { onClick: close, children: "HECHO" })
       ] }),
-      modal === "rules" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: `Ronda ${s.round + 1}: ${round.name}`, onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Rules, { r: round }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: close, children: "VOLVER" })
+      modal === "rules" && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Dialog, { title: `Ronda ${s.round + 1}: ${round.name}`, onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Rules, { r: round }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { onClick: close, children: "VOLVER" })
       ] }),
-      modal === "leave" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "¿Salir de la partida?", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: "Los demás seguirán sin ti." }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: leave, children: "SALIR" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
+      modal === "leave" && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Dialog, { title: "¿Salir de la partida?", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { children: "Los demás seguirán sin ti." }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { onClick: leave, children: "SALIR" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
       ] }),
-      modal === "replace" && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(Dialog, { title: "¿Empezar de cero?", onClose: close, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: net2 ? "Se cierra la partida para todos los móviles." : "Se borran las palabras y los puntos de la partida actual." }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { onClick: pending, children: "BORRAR TODO" }),
-        !guest && checkPlayers(s.players, s.teams.length) === null && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "pass", onClick: samePlayers, children: "Mismos jugadores, palabras nuevas" }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
+      modal === "replace" && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Dialog, { title: "¿Empezar de cero?", onClose: close, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { children: net2 ? "Se cierra la partida para todos los móviles." : "Se borran las palabras y los puntos de la partida actual." }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { onClick: pending, children: "BORRAR TODO" }),
+        !guest && checkPlayers(s.players, s.teams.length) === null && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "pass", onClick: samePlayers, children: "Mismos jugadores, palabras nuevas" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Button, { kind: "quiet", onClick: close, children: "Cancelar" })
       ] })
     ] }) });
   }
 
   // src/main.tsx
-  var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
+  var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
   var hot = window.claude?.hot;
   function start(data) {
     clearDrafts("palabras");
@@ -16399,7 +16452,7 @@ dialog .rules h2 { font: 800 19px/1.2 Archivo, Arial, sans-serif; }
     boot(saved?.state.hostId && !canPlayOnline() ? null : saved);
     resume();
     void playIntro();
-    (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime16.jsx)(App, {}));
+    (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime17.jsx)(App, {}));
   }
   hot?.snapshot?.(() => getNet()?.role === "client" ? {} : { state: getState(), savedAt: Date.now() });
   setInterval(() => getState().phase === "playing" && getNet()?.role !== "client" && saveGame(getState()), 1e3);
